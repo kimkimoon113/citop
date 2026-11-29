@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>씨유에탑 영어단어장 · 2026년 10월 고1 모의고사</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #2563EB;
+  --primary-dark: #1D4ED8;
+  --primary-light: #EFF6FF;
+  --success: #10B981;
+  --danger: #EF4444;
+  --warn: #F59E0B;
+  --gray: #6B7280;
+  --border: #E5E7EB;
+  --bg: #F9FAFB;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--bg); }
+body { font-family: 'Noto Sans KR', sans-serif; color: #111827; }
+.app { max-width: 420px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+.hdr { background: #fff; padding: 14px 16px 10px; border-top: 4px solid var(--primary); }
+.hdr .logo { display: block; height: 52px; width: auto; max-width: 100%; }
+.hdr .hrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.hdr h1 { font-size: 15px; font-weight: 900; letter-spacing: -0.3px; color: var(--primary-dark); }
+.hdr p { font-size: 11px; color: var(--gray); font-family: 'Nunito', 'Noto Sans KR', sans-serif; font-weight: 700; text-align: right; }
+.tabs { display: flex; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+.tab { flex: 1; padding: 12px 0; border: none; background: none; font-family: 'Noto Sans KR', sans-serif; font-size: 13px; font-weight: 700; color: var(--gray); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+.tab.on { color: var(--primary); border-bottom-color: var(--primary); }
+.pane { display: none; padding: 14px; flex: 1; }
+.pane.on { display: block; }
+
+/* range picker: Day select + 1-1 / 1-2 / 전체 */
+.rpick { display: flex; gap: 6px; align-items: stretch; margin-bottom: 10px; }
+.rsel { flex-shrink: 0; padding: 6px 8px; border-radius: 12px; border: 1.5px solid var(--primary); background: #fff; color: var(--primary); font-weight: 900; font-family: 'Nunito', 'Noto Sans KR', sans-serif; font-size: 14px; outline: none; }
+.rseg { flex: 1; display: flex; gap: 4px; min-width: 0; }
+.rbtn { flex: 1; padding: 6px 2px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; font-size: 13px; font-weight: 800; color: var(--gray); cursor: pointer; white-space: nowrap; font-family: 'Nunito', 'Noto Sans KR', sans-serif; line-height: 1.15; text-align: center; }
+.rbtn small { display: block; font-size: 10px; font-weight: 700; opacity: .8; }
+.rbtn.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+.search { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 14px; font-family: 'Noto Sans KR', sans-serif; outline: none; background: #fff; margin-bottom: 8px; }
+.search:focus { border-color: var(--primary); }
+.filters { display: flex; gap: 6px; margin-bottom: 8px; }
+.fbtn { flex: 1; padding: 8px 0; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; font-size: 13px; font-weight: 700; color: var(--gray); cursor: pointer; font-family: 'Noto Sans KR', sans-serif; }
+.fbtn.on { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+.stat { font-size: 12px; color: var(--gray); margin-bottom: 8px; font-family: 'Nunito', 'Noto Sans KR', sans-serif; font-weight: 700; }
+.stat b { color: var(--primary); }
+.wcard { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 10px; margin-bottom: 8px; transition: opacity .2s; }
+.wcard.known { opacity: 0.35; }
+.chk { width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px; border: 2px solid var(--border); background: #fff; color: #fff; font-size: 15px; font-weight: 900; cursor: pointer; }
+.chk.on { background: var(--success); border-color: var(--success); }
+.wno { width: 34px; flex-shrink: 0; text-align: center; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 17px; color: var(--primary); line-height: 1.05; }
+.wno small { display: block; font-size: 9px; color: var(--gray); font-weight: 800; }
+.wbody { flex: 1; min-width: 0; }
+.wword { font-family: 'Nunito', sans-serif; font-size: 17px; font-weight: 800; color: #111827; word-break: break-word; }
+.wmean { font-size: 14px; color: #374151; margin-top: 2px; word-break: keep-all; }
+.wq { display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 800; color: var(--gray); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0 5px; vertical-align: 1px; font-family: 'Nunito', 'Noto Sans KR', sans-serif; }
+.wacts { display: flex; gap: 4px; flex-shrink: 0; }
+.ibtn { width: 34px; height: 34px; border-radius: 10px; border: none; background: var(--primary-light); font-size: 16px; cursor: pointer; color: var(--warn); }
+.favbtn.on { background: #FEF3C7; }
+.empty { text-align: center; color: var(--gray); padding: 40px 0; font-size: 14px; }
+.divider { font-family: 'Nunito', 'Noto Sans KR', sans-serif; font-size: 12px; font-weight: 900; color: var(--primary); margin: 14px 2px 8px; }
+
+#fccard { position: relative; background: #fff; border-radius: 22px; border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(37,99,235,.10); min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 22px; text-align: center; cursor: pointer; user-select: none; margin-top: 4px; }
+#fcctr { position: absolute; top: 14px; left: 16px; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800; color: var(--gray); }
+#fcfavbtn { position: absolute; top: 10px; right: 12px; border: none; background: none; font-size: 26px; color: var(--warn); cursor: pointer; }
+#fcno { font-family: 'Nunito', 'Noto Sans KR', sans-serif; font-size: 14px; font-weight: 900; color: var(--primary); background: var(--primary-light); border-radius: 20px; padding: 4px 12px; margin-bottom: 14px; }
+#fcword { font-family: 'Nunito', sans-serif; font-size: 32px; font-weight: 900; color: #111827; word-break: break-word; }
+#fcmean { display: none; margin-top: 18px; font-size: 21px; font-weight: 700; color: var(--primary); word-break: keep-all; }
+#fctap { margin-top: 22px; font-size: 13px; color: var(--gray); }
+.fcnav { display: flex; gap: 8px; margin-top: 14px; }
+.fcbtn { flex: 1; padding: 14px 0; border-radius: 14px; border: none; background: var(--primary); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; }
+.fcbtn.sec { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+.fchint { text-align: center; font-size: 12px; color: var(--gray); margin-top: 10px; word-break: keep-all; }
+
+.tbox { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 18px; }
+.tbox + .tbox { margin-top: 12px; }
+.tlabel { font-size: 13px; font-weight: 700; color: #374151; margin: 4px 0 8px; }
+.tinput { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 15px; font-family: 'Noto Sans KR', sans-serif; outline: none; margin-bottom: 14px; }
+.tinput:focus { border-color: var(--primary); }
+.qcnt { display: flex; gap: 6px; margin-bottom: 14px; }
+.qbtn { padding: 8px 16px; border-radius: 10px; border: 1.5px solid var(--primary); background: var(--primary-light); color: var(--primary); font-weight: 800; font-family: 'Nunito', 'Noto Sans KR', sans-serif; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.pbtn { width: 100%; padding: 14px 0; border-radius: 14px; border: none; background: var(--primary); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; margin-top: 8px; }
+.pbtn:active { background: var(--primary-dark); }
+.ptrack { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.pfill { height: 100%; background: var(--primary); width: 0; transition: width .25s; }
+.tmeta { display: flex; justify-content: space-between; font-family: 'Nunito', 'Noto Sans KR', sans-serif; font-weight: 800; font-size: 13px; color: var(--gray); margin: 8px 0 14px; }
+.tmeta .ok { color: var(--success); }
+.tq { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 26px 16px; text-align: center; margin-bottom: 14px; }
+.tqno { font-family: 'Nunito', 'Noto Sans KR', sans-serif; font-size: 12px; font-weight: 900; color: var(--gray); margin-bottom: 6px; }
+.tqword { font-family: 'Nunito', sans-serif; font-size: 30px; font-weight: 900; word-break: break-word; }
+.tqpron { font-size: 14px; color: var(--gray); margin-top: 6px; min-height: 4px; }
+.tqspk { margin-top: 10px; border: none; background: var(--primary-light); color: var(--warn); border-radius: 10px; padding: 6px 14px; font-size: 16px; cursor: pointer; }
+.topt { display: block; width: 100%; text-align: left; padding: 14px 16px; margin-bottom: 8px; border-radius: 14px; border: 1.5px solid var(--border); background: #fff; font-size: 15px; font-weight: 600; font-family: 'Noto Sans KR', sans-serif; color: #111827; cursor: pointer; word-break: keep-all; }
+.topt.correct { background: #D1FAE5; border-color: var(--success); color: #065F46; }
+.topt.wrong { background: #FEE2E2; border-color: var(--danger); color: #991B1B; }
+#t-next-btn { display: none; }
+.rscore { text-align: center; padding: 10px 0 16px; }
+.remoji { font-size: 52px; }
+.rnum { font-family: 'Nunito', sans-serif; font-size: 34px; font-weight: 900; color: var(--primary); margin-top: 6px; }
+.rpct { font-size: 15px; color: var(--gray); font-weight: 700; margin-top: 2px; }
+.rname { font-size: 14px; color: #374151; margin-top: 6px; }
+.rsec { font-size: 14px; font-weight: 800; margin: 14px 0 8px; }
+.ritem { background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; }
+.ritem .rw { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; }
+.ritem .rw small { color: var(--gray); font-size: 12px; margin-right: 4px; }
+.ritem .ra { font-size: 13px; color: var(--danger); margin-top: 2px; }
+.ritem .rc { font-size: 13px; color: var(--success); margin-top: 1px; font-weight: 700; }
+.kbtn { background: #25D366; }
+.kbtn:active { background: #1EBE5A; }
+.sbtn { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+.sbtn:active { background: var(--primary-light); }
+.toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); background: rgba(17,24,39,.9); color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 13px; display: none; z-index: 99; white-space: nowrap; }
+
+/* ---------- 시험지 탭 ---------- */
+.pchk { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #374151; margin: 4px 0 12px; cursor: pointer; }
+.pchk input { width: 18px; height: 18px; accent-color: var(--primary); }
+.pcode { display: flex; align-items: center; gap: 8px; background: var(--primary-light); border-radius: 12px; padding: 10px 12px; margin-bottom: 4px; font-size: 13px; font-weight: 700; color: #374151; }
+.pcode b { font-family: 'Nunito', sans-serif; font-size: 20px; font-weight: 900; color: var(--primary); letter-spacing: .5px; }
+.pcode .qbtn { margin-left: auto; background: #fff; }
+.prevhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.prevhead span { font-size: 13px; font-weight: 800; color: #374151; }
+.prow { display: flex; align-items: baseline; gap: 8px; padding: 9px 2px; border-bottom: 1px solid var(--border); font-size: 15px; }
+.prow:last-child { border-bottom: none; }
+.prow .pn { width: 24px; flex-shrink: 0; text-align: right; font-family: 'Nunito', sans-serif; font-weight: 900; color: var(--gray); }
+.prow .pq { font-family: 'Nunito', 'Noto Sans KR', sans-serif; font-weight: 800; word-break: keep-all; }
+.prow .po { font-family: 'Nunito', sans-serif; font-size: 11px; color: var(--gray); font-weight: 800; margin-left: 2px; }
+.prow .pa { margin-left: auto; text-align: right; color: var(--primary); font-weight: 700; font-size: 14px; word-break: keep-all; visibility: hidden; }
+.showans .prow .pa { visibility: visible; }
+
+/* ---------- 인쇄 ---------- */
+#printArea { display: none; }
+.psheet { font-family: 'Noto Sans KR', sans-serif; color: #000; background: #fff; }
+.phead { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #000; padding-bottom: 2.5mm; margin-bottom: 1mm; }
+.plogo { display: block; height: 11mm; width: auto; margin-bottom: 1.5mm; }
+.ptitle { font-size: 17pt; font-weight: 900; letter-spacing: -0.3px; }
+.ptitle b { color: #1D4ED8; font-family: 'Nunito', 'Noto Sans KR', sans-serif; margin-left: 1.5mm; }
+.ptitle i { font-style: normal; font-size: 11pt; color: #fff; background: #DC2626; border-radius: 3mm; padding: 0.4mm 2.5mm; margin-left: 2mm; vertical-align: 3pt; }
+.psub { font-size: 9pt; color: #444; margin-top: 1mm; font-weight: 500; }
+.pinfo { font-size: 10.5pt; font-weight: 700; text-align: right; line-height: 2; }
+.pinfo span { display: inline-block; border-bottom: 1px solid #000; width: 34mm; height: 4mm; }
+.pinfo span.sc { width: 14mm; }
+.pinfo.keynote { font-size: 9pt; font-weight: 500; color: #444; line-height: 1.5; }
+.pcols { display: flex; gap: 7mm; }
+.pcols table { width: 50%; border-collapse: collapse; table-layout: fixed; }
+.pcols td { border-bottom: 1px solid #aaa; height: 9mm; font-size: 10.5pt; vertical-align: bottom; padding: 0 1mm 1.3mm; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.2; }
+.pcols td.qn { width: 8mm; font-weight: 900; text-align: right; padding-right: 2mm; font-family: 'Nunito', sans-serif; }
+.pcols td.qw { width: 46%; font-weight: 700; font-family: 'Nunito', 'Noto Sans KR', sans-serif; }
+.pcols td.qw .on { font-size: 7.5pt; color: #888; font-weight: 700; margin-left: 1mm; white-space: nowrap; }
+.psheet.ke td.qw { font-family: 'Noto Sans KR', sans-serif; font-size: 10pt; }
+.psheet.key td.qa { color: #1D4ED8; font-weight: 700; font-size: 9.5pt; }
+.psheet.ke.key td.qa { font-family: 'Nunito', sans-serif; font-size: 10.5pt; }
+.pfoot { margin-top: 3mm; font-size: 8pt; color: #777; display: flex; justify-content: space-between; }
+
+@media print {
+  @page { size: A4 portrait; margin: 11mm 12mm; }
+  html, body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app, .toast { display: none !important; }
+  #printArea { display: block; }
+  .psheet { page-break-after: always; break-after: page; }
+  .psheet:last-child { page-break-after: auto; break-after: auto; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <img class="logo" src="data:image/png;base64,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" alt="씨유에탑 영어 SEE YOU AT TOP ENGLISH">
+    <div class="hrow"><h1>영어단어장</h1><p id="hsub"></p></div>
+  </div>
+  <div class="tabs">
+    <button class="tab on" id="tb-w" onclick="showTab('w')">📖 단어목록</button>
+    <button class="tab" id="tb-fc" onclick="showTab('fc')">🃏 카드</button>
+    <button class="tab" id="tb-t" onclick="showTab('t')">📝 테스트</button>
+    <button class="tab" id="tb-p" onclick="showTab('p')">🖨️ 시험지</button>
+  </div>
+
+  <div class="pane on" id="pane-w">
+    <div class="rpick" id="wrbar"></div>
+    <input class="search" id="wsearch" type="text" placeholder="🔍 영어 · 한글 · 번호 · 18번(지문)으로 검색" oninput="renderList()">
+    <div class="filters">
+      <button class="fbtn on" id="flt-all" onclick="setFilter('all')">전체</button>
+      <button class="fbtn" id="flt-unk" onclick="setFilter('unk')">모름</button>
+      <button class="fbtn" id="flt-fav" onclick="setFilter('fav')">⭐즐겨찾기</button>
+    </div>
+    <div class="stat" id="wstat"></div>
+    <div id="wlist"></div>
+  </div>
+
+  <div class="pane" id="pane-fc">
+    <div class="rpick" id="fcrbar"></div>
+    <div id="fccard">
+      <div id="fcctr"></div>
+      <button id="fcfavbtn" onclick="fcToggleFav()">☆</button>
+      <div id="fcno"></div>
+      <div id="fcword"></div>
+      <div id="fcmean"></div>
+      <div id="fctap">👆 탭해서 뜻 보기</div>
+    </div>
+    <div class="fcnav">
+      <button class="fcbtn sec" onclick="fcPrev()">◀ 이전</button>
+      <button class="fcbtn" style="background:var(--warn);" onclick="speakFc()">🔊</button>
+      <button class="fcbtn" onclick="fcNext()">다음 ▶</button>
+    </div>
+    <div class="fchint">좌우로 스와이프해서 넘길 수 있어요</div>
+  </div>
+
+  <div class="pane" id="pane-t">
+    <div id="tarea"></div>
+  </div>
+
+  <div class="pane" id="pane-p">
+    <div id="parea"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+var SERIES = '2026년 10월 고1';
+var STORE_KEY = 'cutop_mock_2026_10_g1';
+var LOGO_SRC = document.querySelector('.hdr .logo').src;
+/* word: 영단어, meaning: 지문 속 뜻, day: 일차, no: 그날의 번호(1~100), q: 출제 문항 번호 */
+var rawWords = [
+  {"word": "assistant", "meaning": "보조원", "day": 1, "no": 1, "q": "18"},
+  {"word": "department", "meaning": "부서", "day": 1, "no": 2, "q": "18"},
+  {"word": "as part of", "meaning": "~의 일환으로", "day": 1, "no": 3, "q": "18"},
+  {"word": "contribute to", "meaning": "~에 기여하다", "day": 1, "no": 4, "q": "18"},
+  {"word": "additional", "meaning": "추가적인", "day": 1, "no": 5, "q": "18"},
+  {"word": "develop", "meaning": "향상시키다, 개발하다", "day": 1, "no": 6, "q": "18"},
+  {"word": "quarter", "meaning": "분기", "day": 1, "no": 7, "q": "18"},
+  {"word": "notice", "meaning": "알아차리다", "day": 1, "no": 8, "q": "18"},
+  {"word": "attract", "meaning": "끌어들이다", "day": 1, "no": 9, "q": "18"},
+  {"word": "potential", "meaning": "잠재적인", "day": 1, "no": 10, "q": "18"},
+  {"word": "request", "meaning": "요청하다; 요청", "day": 1, "no": 11, "q": "18"},
+  {"word": "cover", "meaning": "(비용을) 감당하다", "day": 1, "no": 12, "q": "18"},
+  {"word": "search for", "meaning": "~을 찾다, ~을 검색하다", "day": 1, "no": 13, "q": "18"},
+  {"word": "focus on", "meaning": "~에 초점을 맞추다", "day": 1, "no": 14, "q": "18"},
+  {"word": "strategy", "meaning": "전략", "day": 1, "no": 15, "q": "18"},
+  {"word": "consider", "meaning": "고려하다", "day": 1, "no": 16, "q": "18"},
+  {"word": "positively", "meaning": "긍정적으로", "day": 1, "no": 17, "q": "18"},
+  {"word": "assignment", "meaning": "과제", "day": 1, "no": 18, "q": "19"},
+  {"word": "can't wait to", "meaning": "빨리 ~하고 싶다", "day": 1, "no": 19, "q": "19"},
+  {"word": "leave ~ behind", "meaning": "~을 뒤로하다, 두고 떠나다", "day": 1, "no": 20, "q": "19"},
+  {"word": "practically", "meaning": "거의, 사실상", "day": 1, "no": 21, "q": "19"},
+  {"word": "locker", "meaning": "사물함", "day": 1, "no": 22, "q": "19"},
+  {"word": "ruin", "meaning": "망치다", "day": 1, "no": 23, "q": "19"},
+  {"word": "mood", "meaning": "기분", "day": 1, "no": 24, "q": "19"},
+  {"word": "zip up", "meaning": "~을 지퍼로 잠그다", "day": 1, "no": 25, "q": "19"},
+  {"word": "call ~ aside", "meaning": "~을 따로 부르다", "day": 1, "no": 26, "q": "19"},
+  {"word": "turn in", "meaning": "~을 제출하다", "day": 1, "no": 27, "q": "19"},
+  {"word": "lab report", "meaning": "실험 보고서", "day": 1, "no": 28, "q": "19"},
+  {"word": "despite", "meaning": "~에도 불구하고", "day": 1, "no": 29, "q": "19"},
+  {"word": "warning", "meaning": "경고", "day": 1, "no": 30, "q": "19"},
+  {"word": "make up for", "meaning": "~을 보충하다, 만회하다", "day": 1, "no": 31, "q": "19"},
+  {"word": "attend", "meaning": "출석하다, 참석하다", "day": 1, "no": 32, "q": "19"},
+  {"word": "lazy", "meaning": "느긋한, 나른한; 게으른", "day": 1, "no": 33, "q": "19"},
+  {"word": "endless", "meaning": "끝없는", "day": 1, "no": 34, "q": "19"},
+  {"word": "precious", "meaning": "소중한", "day": 1, "no": 35, "q": "19"},
+  {"word": "think of A as B", "meaning": "A를 B로 여기다", "day": 1, "no": 36, "q": "20"},
+  {"word": "citizen", "meaning": "시민", "day": 1, "no": 37, "q": "20"},
+  {"word": "necessary", "meaning": "필요한", "day": 1, "no": 38, "q": "20"},
+  {"word": "skeptical", "meaning": "회의적인", "day": 1, "no": 39, "q": "20"},
+  {"word": "citizenship", "meaning": "시민 의식, 시민권", "day": 1, "no": 40, "q": "20"},
+  {"word": "nation-state", "meaning": "국민 국가", "day": 1, "no": 41, "q": "20"},
+  {"word": "after all", "meaning": "어쨌든, 결국", "day": 1, "no": 42, "q": "20"},
+  {"word": "exist", "meaning": "존재하다", "day": 1, "no": 43, "q": "20"},
+  {"word": "rise", "meaning": "부상, 증가", "day": 1, "no": 44, "q": "20"},
+  {"word": "century", "meaning": "세기, 100년", "day": 1, "no": 45, "q": "20"},
+  {"word": "lead A to V", "meaning": "A가 ~하게 만들다", "day": 1, "no": 46, "q": "20"},
+  {"word": "identity", "meaning": "정체성", "day": 1, "no": 47, "q": "20"},
+  {"word": "religion", "meaning": "종교", "day": 1, "no": 48, "q": "20"},
+  {"word": "given", "meaning": "~을 고려할 때", "day": 1, "no": 49, "q": "20"},
+  {"word": "connection", "meaning": "연결, 관련", "day": 1, "no": 50, "q": "20"},
+  {"word": "common", "meaning": "공통의", "day": 1, "no": 51, "q": "20"},
+  {"word": "challenge", "meaning": "과제, 도전", "day": 1, "no": 52, "q": "20"},
+  {"word": "face", "meaning": "직면하다", "day": 1, "no": 53, "q": "20"},
+  {"word": "layer", "meaning": "층층이 쌓다", "day": 1, "no": 54, "q": "20"},
+  {"word": "replace", "meaning": "대체하다", "day": 1, "no": 55, "q": "20"},
+  {"word": "community", "meaning": "공동체", "day": 1, "no": 56, "q": "20"},
+  {"word": "precisely", "meaning": "정확하게, 바로", "day": 1, "no": 57, "q": "20"},
+  {"word": "obligation", "meaning": "의무", "day": 1, "no": 58, "q": "20"},
+  {"word": "unsatisfied", "meaning": "만족하지 못하는", "day": 1, "no": 59, "q": "21"},
+  {"word": "professional", "meaning": "직업인, 전문가", "day": 1, "no": 60, "q": "21"},
+  {"word": "repeating", "meaning": "되풀이되는", "day": 1, "no": 61, "q": "21"},
+  {"word": "theme", "meaning": "주제", "day": 1, "no": 62, "q": "21"},
+  {"word": "belief", "meaning": "믿음", "day": 1, "no": 63, "q": "21"},
+  {"word": "mysterious", "meaning": "알 수 없는, 신비한", "day": 1, "no": 64, "q": "21"},
+  {"word": "miraculously", "meaning": "기적적으로", "day": 1, "no": 65, "q": "21"},
+  {"word": "stumble into", "meaning": "~을 우연히 마주치다", "day": 1, "no": 66, "q": "21"},
+  {"word": "career", "meaning": "경력, 직업", "day": 1, "no": 67, "q": "21"},
+  {"word": "typically", "meaning": "대체로, 일반적으로", "day": 1, "no": 68, "q": "21"},
+  {"word": "meaningfully", "meaning": "의미 있게", "day": 1, "no": 69, "q": "21"},
+  {"word": "alter", "meaning": "바꾸다", "day": 1, "no": 70, "q": "21"},
+  {"word": "current", "meaning": "현재의", "day": 1, "no": 71, "q": "21"},
+  {"word": "head to", "meaning": "~로 향하다", "day": 1, "no": 72, "q": "21"},
+  {"word": "job board", "meaning": "구인 게시판", "day": 1, "no": 73, "q": "21"},
+  {"word": "role", "meaning": "직책, 역할", "day": 1, "no": 74, "q": "21"},
+  {"word": "job title", "meaning": "직함", "day": 1, "no": 75, "q": "21"},
+  {"word": "sprinkle", "meaning": "(흩)뿌리다", "day": 1, "no": 76, "q": "21"},
+  {"word": "refresh button", "meaning": "새로 고침 버튼", "day": 1, "no": 77, "q": "21"},
+  {"word": "set oneself up to", "meaning": "스스로 ~할 상황에 처하게 하다", "day": 1, "no": 78, "q": "21"},
+  {"word": "disenchanted", "meaning": "환상이 깨진, 환멸을 느낀", "day": 1, "no": 79, "q": "21"},
+  {"word": "rearrange", "meaning": "재배치하다", "day": 1, "no": 80, "q": "21"},
+  {"word": "deck", "meaning": "갑판", "day": 1, "no": 81, "q": "21"},
+  {"word": "switch up", "meaning": "~을 완전히 바꾸다", "day": 1, "no": 82, "q": "21"},
+  {"word": "approach", "meaning": "접근 방식", "day": 1, "no": 83, "q": "21"},
+  {"word": "sociologist", "meaning": "사회학자", "day": 1, "no": 84, "q": "22"},
+  {"word": "argue", "meaning": "주장하다", "day": 1, "no": 85, "q": "22"},
+  {"word": "perception", "meaning": "인식", "day": 1, "no": 86, "q": "22"},
+  {"word": "usage", "meaning": "사용", "day": 1, "no": 87, "q": "22"},
+  {"word": "property", "meaning": "속성, 특성; 재산", "day": 1, "no": 88, "q": "22"},
+  {"word": "tick away", "meaning": "(시간이) 째깍거리며 흘러가다", "day": 1, "no": 89, "q": "22"},
+  {"word": "psychological", "meaning": "심리적인", "day": 1, "no": 90, "q": "22"},
+  {"word": "phenomenon", "meaning": "현상 (복수: phenomena)", "day": 1, "no": 91, "q": "22"},
+  {"word": "individual", "meaning": "개인의; 개인", "day": 1, "no": 92, "q": "22"},
+  {"word": "perceive", "meaning": "인식하다", "day": 1, "no": 93, "q": "22"},
+  {"word": "to a large degree", "meaning": "상당한 정도로", "day": 1, "no": 94, "q": "22"},
+  {"word": "shape", "meaning": "형성하다", "day": 1, "no": 95, "q": "22"},
+  {"word": "tradition", "meaning": "전통", "day": 1, "no": 96, "q": "22"},
+  {"word": "norm", "meaning": "기준, 규범", "day": 1, "no": 97, "q": "22"},
+  {"word": "demonstrate", "meaning": "보여 주다, 입증하다", "day": 1, "no": 98, "q": "22"},
+  {"word": "fundamental", "meaning": "기본적인, 근본적인", "day": 1, "no": 99, "q": "22"},
+  {"word": "unit", "meaning": "단위", "day": 1, "no": 100, "q": "22"},
+  {"word": "invention", "meaning": "발명(품)", "day": 2, "no": 1, "q": "22"},
+  {"word": "vary across", "meaning": "~마다 다르다", "day": 2, "no": 2, "q": "22"},
+  {"word": "structure", "meaning": "구조화하다; 구조", "day": 2, "no": 3, "q": "22"},
+  {"word": "routine", "meaning": "일상적인, 정해진", "day": 2, "no": 4, "q": "22"},
+  {"word": "retirement", "meaning": "은퇴", "day": 2, "no": 5, "q": "22"},
+  {"word": "dictate", "meaning": "좌우하다, 지시하다", "day": 2, "no": 6, "q": "22"},
+  {"word": "essential", "meaning": "본질적인", "day": 2, "no": 7, "q": "22"},
+  {"word": "characteristic", "meaning": "특성", "day": 2, "no": 8, "q": "22"},
+  {"word": "creation", "meaning": "창조물", "day": 2, "no": 9, "q": "22"},
+  {"word": "internalize", "meaning": "내면화하다", "day": 2, "no": 10, "q": "22"},
+  {"word": "come to V", "meaning": "~하게 되다", "day": 2, "no": 11, "q": "22"},
+  {"word": "illegal", "meaning": "불법적인", "day": 2, "no": 12, "q": "23"},
+  {"word": "in particular", "meaning": "특히", "day": 2, "no": 13, "q": "23"},
+  {"word": "corporate", "meaning": "기업의", "day": 2, "no": 14, "q": "23"},
+  {"word": "come to light", "meaning": "세상에 드러나다", "day": 2, "no": 15, "q": "23"},
+  {"word": "misconduct", "meaning": "위법 행위, 비행", "day": 2, "no": 16, "q": "23"},
+  {"word": "expose", "meaning": "드러내다, 노출시키다", "day": 2, "no": 17, "q": "23"},
+  {"word": "informant", "meaning": "제보자", "day": 2, "no": 18, "q": "23"},
+  {"word": "risk", "meaning": "(위험을) 무릅쓰다", "day": 2, "no": 19, "q": "23"},
+  {"word": "a great deal", "meaning": "많은 것, 다량", "day": 2, "no": 20, "q": "23"},
+  {"word": "put an end to", "meaning": "~을 끝내다", "day": 2, "no": 21, "q": "23"},
+  {"word": "hence", "meaning": "따라서", "day": 2, "no": 22, "q": "23"},
+  {"word": "whistleblower", "meaning": "내부 고발자", "day": 2, "no": 23, "q": "23"},
+  {"word": "protection", "meaning": "보호", "day": 2, "no": 24, "q": "23"},
+  {"word": "come into focus", "meaning": "주목받게 되다", "day": 2, "no": 25, "q": "23"},
+  {"word": "violation", "meaning": "위반", "day": 2, "no": 26, "q": "23"},
+  {"word": "undetected", "meaning": "적발되지 않은", "day": 2, "no": 27, "q": "23"},
+  {"word": "unpunished", "meaning": "처벌받지 않은", "day": 2, "no": 28, "q": "23"},
+  {"word": "for fear of", "meaning": "~을 두려워하여", "day": 2, "no": 29, "q": "23"},
+  {"word": "reprisal", "meaning": "보복", "day": 2, "no": 30, "q": "23"},
+  {"word": "consequence", "meaning": "(나쁜) 결과, 불이익", "day": 2, "no": 31, "q": "23"},
+  {"word": "third party", "meaning": "제삼자", "day": 2, "no": 32, "q": "23"},
+  {"word": "the general public", "meaning": "일반 대중", "day": 2, "no": 33, "q": "23"},
+  {"word": "the rule of law", "meaning": "법치주의", "day": 2, "no": 34, "q": "23"},
+  {"word": "assist in", "meaning": "~에 도움을 주다", "day": 2, "no": 35, "q": "23"},
+  {"word": "unlawful", "meaning": "불법적인", "day": 2, "no": 36, "q": "23"},
+  {"word": "criminal", "meaning": "범죄의", "day": 2, "no": 37, "q": "23"},
+  {"word": "function", "meaning": "기능", "day": 2, "no": 38, "q": "23"},
+  {"word": "public good", "meaning": "공익", "day": 2, "no": 39, "q": "23"},
+  {"word": "well-balanced", "meaning": "균형이 잘 잡힌", "day": 2, "no": 40, "q": "23"},
+  {"word": "disconnected", "meaning": "단절된, 동떨어진", "day": 2, "no": 41, "q": "24"},
+  {"word": "achieve", "meaning": "달성하다", "day": 2, "no": 42, "q": "24"},
+  {"word": "fall in love with", "meaning": "~와 사랑에 빠지다", "day": 2, "no": 43, "q": "24"},
+  {"word": "push ~ out of mind", "meaning": "~을 생각에서 밀어내다", "day": 2, "no": 44, "q": "24"},
+  {"word": "day-to-day", "meaning": "일상(의)", "day": 2, "no": 45, "q": "24"},
+  {"word": "fantasy", "meaning": "환상", "day": 2, "no": 46, "q": "24"},
+  {"word": "put effort into", "meaning": "~에 노력을 기울이다", "day": 2, "no": 47, "q": "24"},
+  {"word": "false", "meaning": "거짓된", "day": 2, "no": 48, "q": "24"},
+  {"word": "premature", "meaning": "때 이른, 시기상조의", "day": 2, "no": 49, "q": "24"},
+  {"word": "accomplishment", "meaning": "성취", "day": 2, "no": 50, "q": "24"},
+  {"word": "romanticize", "meaning": "낭만화하다", "day": 2, "no": 51, "q": "24"},
+  {"word": "gloss over", "meaning": "~을 얼버무리고 넘어가다", "day": 2, "no": 52, "q": "24"},
+  {"word": "intricacy", "meaning": "복잡함", "day": 2, "no": 53, "q": "24"},
+  {"word": "integrate A into B", "meaning": "A를 B에 통합하다", "day": 2, "no": 54, "q": "24"},
+  {"word": "complex", "meaning": "복잡한", "day": 2, "no": 55, "q": "24"},
+  {"word": "sum up", "meaning": "~을 요약하다", "day": 2, "no": 56, "q": "24"},
+  {"word": "fantasize", "meaning": "환상을 품다", "day": 2, "no": 57, "q": "24"},
+  {"word": "seduce", "meaning": "현혹시키다, 유혹하다", "day": 2, "no": 58, "q": "24"},
+  {"word": "desired", "meaning": "원하는, 바라던", "day": 2, "no": 59, "q": "24"},
+  {"word": "reflect on", "meaning": "~을 돌아보다, 숙고하다", "day": 2, "no": 60, "q": "24"},
+  {"word": "necessity", "meaning": "필요(성)", "day": 2, "no": 61, "q": "24"},
+  {"word": "induce", "meaning": "유발하다", "day": 2, "no": 62, "q": "24"},
+  {"word": "inventor", "meaning": "발명가", "day": 2, "no": 63, "q": "26"},
+  {"word": "transform", "meaning": "변화시키다", "day": 2, "no": 64, "q": "26"},
+  {"word": "interaction", "meaning": "상호 작용", "day": 2, "no": 65, "q": "26"},
+  {"word": "immigrant", "meaning": "이민자", "day": 2, "no": 66, "q": "26"},
+  {"word": "serve", "meaning": "복무하다", "day": 2, "no": 67, "q": "26"},
+  {"word": "technician", "meaning": "기술자", "day": 2, "no": 68, "q": "26"},
+  {"word": "navy", "meaning": "해군", "day": 2, "no": 69, "q": "26"},
+  {"word": "article", "meaning": "글, 기사, 논문", "day": 2, "no": 70, "q": "26"},
+  {"word": "vision", "meaning": "비전, 구상", "day": 2, "no": 71, "q": "26"},
+  {"word": "enhance", "meaning": "향상시키다", "day": 2, "no": 72, "q": "26"},
+  {"word": "earn", "meaning": "(학위를) 받다, 얻다", "day": 2, "no": 73, "q": "26"},
+  {"word": "master's degree", "meaning": "석사 학위", "day": 2, "no": 74, "q": "26"},
+  {"word": "doctoral degree", "meaning": "박사 학위", "day": 2, "no": 75, "q": "26"},
+  {"word": "electrical engineering", "meaning": "전기 공학", "day": 2, "no": 76, "q": "26"},
+  {"word": "demonstrate", "meaning": "시연하다", "day": 2, "no": 77, "q": "26"},
+  {"word": "monumental", "meaning": "기념비적인", "day": 2, "no": 78, "q": "26"},
+  {"word": "contribution", "meaning": "공헌, 기여", "day": 2, "no": 79, "q": "26"},
+  {"word": "immortal", "meaning": "불멸의", "day": 2, "no": 80, "q": "29"},
+  {"word": "exhibit", "meaning": "보이다, 나타내다", "day": 2, "no": 81, "q": "29"},
+  {"word": "obvious", "meaning": "명백한", "day": 2, "no": 82, "q": "29"},
+  {"word": "sign", "meaning": "징후", "day": 2, "no": 83, "q": "29"},
+  {"word": "aging", "meaning": "노화", "day": 2, "no": 84, "q": "29"},
+  {"word": "biologically", "meaning": "생물학적으로", "day": 2, "no": 85, "q": "29"},
+  {"word": "die of", "meaning": "~으로 죽다", "day": 2, "no": 86, "q": "29"},
+  {"word": "likelihood", "meaning": "가능성", "day": 2, "no": 87, "q": "29"},
+  {"word": "species", "meaning": "종", "day": 2, "no": 88, "q": "29"},
+  {"word": "gerontologist", "meaning": "노화학자", "day": 2, "no": 89, "q": "29"},
+  {"word": "excite", "meaning": "흥분시키다", "day": 2, "no": 90, "q": "29"},
+  {"word": "clue", "meaning": "단서", "day": 2, "no": 91, "q": "29"},
+  {"word": "defeat", "meaning": "물리치다", "day": 2, "no": 92, "q": "29"},
+  {"word": "regenerate", "meaning": "재생하다", "day": 2, "no": 93, "q": "29"},
+  {"word": "organism", "meaning": "유기체, 생물체", "day": 2, "no": 94, "q": "29"},
+  {"word": "fascinating", "meaning": "흥미로운", "day": 2, "no": 95, "q": "29"},
+  {"word": "lack", "meaning": "결여, 부족", "day": 2, "no": 96, "q": "29"},
+  {"word": "apparent", "meaning": "명백한, 겉보기의", "day": 2, "no": 97, "q": "29"},
+  {"word": "relevant", "meaning": "관련 있는", "day": 2, "no": 98, "q": "29"},
+  {"word": "finding", "meaning": "발견, (연구) 결과", "day": 2, "no": 99, "q": "29"},
+  {"word": "universal", "meaning": "보편적인", "day": 2, "no": 100, "q": "29"},
+  {"word": "relate to", "meaning": "~와 관련 있다", "day": 3, "no": 1, "q": "29"},
+  {"word": "mechanism", "meaning": "메커니즘, 작용 원리", "day": 3, "no": 2, "q": "29"},
+  {"word": "mammal", "meaning": "포유류", "day": 3, "no": 3, "q": "29"},
+  {"word": "translate A into B", "meaning": "A를 B에 옮기다(적용하다)", "day": 3, "no": 4, "q": "29"},
+  {"word": "subsidy", "meaning": "보조금", "day": 3, "no": 5, "q": "30"},
+  {"word": "regulation", "meaning": "규제", "day": 3, "no": 6, "q": "30"},
+  {"word": "power plant", "meaning": "발전소", "day": 3, "no": 7, "q": "30"},
+  {"word": "pollute", "meaning": "오염시키다", "day": 3, "no": 8, "q": "30"},
+  {"word": "switch away from", "meaning": "~에서 (다른 것으로) 전환하다", "day": 3, "no": 9, "q": "30"},
+  {"word": "coal", "meaning": "석탄", "day": 3, "no": 10, "q": "30"},
+  {"word": "profit", "meaning": "이익", "day": 3, "no": 11, "q": "30"},
+  {"word": "transition", "meaning": "전환", "day": 3, "no": 12, "q": "30"},
+  {"word": "take ~ into account", "meaning": "~을 고려하다", "day": 3, "no": 13, "q": "30"},
+  {"word": "prefer A over B", "meaning": "B보다 A를 선호하다", "day": 3, "no": 14, "q": "30"},
+  {"word": "expansion", "meaning": "확대", "day": 3, "no": 15, "q": "30"},
+  {"word": "opportunity", "meaning": "기회", "day": 3, "no": 16, "q": "30"},
+  {"word": "match", "meaning": "맞추다, 상응하다", "day": 3, "no": 17, "q": "30"},
+  {"word": "contraction", "meaning": "축소", "day": 3, "no": 18, "q": "30"},
+  {"word": "at the expense of", "meaning": "~을 희생하여", "day": 3, "no": 19, "q": "30"},
+  {"word": "ordinary", "meaning": "평범한, 일반적인", "day": 3, "no": 20, "q": "30"},
+  {"word": "suffer from", "meaning": "~으로 고통받다", "day": 3, "no": 21, "q": "30"},
+  {"word": "taxation", "meaning": "과세", "day": 3, "no": 22, "q": "30"},
+  {"word": "perspective", "meaning": "관점", "day": 3, "no": 23, "q": "30"},
+  {"word": "efficiency", "meaning": "효율성", "day": 3, "no": 24, "q": "30"},
+  {"word": "distort", "meaning": "왜곡하다", "day": 3, "no": 25, "q": "30"},
+  {"word": "limit", "meaning": "제한하다", "day": 3, "no": 26, "q": "30"},
+  {"word": "emission", "meaning": "배출(량)", "day": 3, "no": 27, "q": "30"},
+  {"word": "end up", "meaning": "결국 ~하게 되다", "day": 3, "no": 28, "q": "30"},
+  {"word": "consumption", "meaning": "소비", "day": 3, "no": 29, "q": "30"},
+  {"word": "worsen", "meaning": "악화시키다", "day": 3, "no": 30, "q": "30"},
+  {"word": "global warming", "meaning": "지구 온난화", "day": 3, "no": 31, "q": "30"},
+  {"word": "universe", "meaning": "세계, 우주", "day": 3, "no": 32, "q": "31"},
+  {"word": "lens", "meaning": "관점, 렌즈", "day": 3, "no": 33, "q": "31"},
+  {"word": "be upon us", "meaning": "(곧) 우리에게 닥치다", "day": 3, "no": 34, "q": "31"},
+  {"word": "classical economics", "meaning": "고전 경제학", "day": 3, "no": 35, "q": "31"},
+  {"word": "be based on", "meaning": "~에 기초하다", "day": 3, "no": 36, "q": "31"},
+  {"word": "notion", "meaning": "개념", "day": 3, "no": 37, "q": "31"},
+  {"word": "pricing", "meaning": "가격 책정", "day": 3, "no": 38, "q": "31"},
+  {"word": "allocate", "meaning": "배분하다", "day": 3, "no": 39, "q": "31"},
+  {"word": "goods", "meaning": "재화, 상품", "day": 3, "no": 40, "q": "31"},
+  {"word": "resource", "meaning": "자원", "day": 3, "no": 41, "q": "31"},
+  {"word": "result in", "meaning": "~을 낳다, 초래하다", "day": 3, "no": 42, "q": "31"},
+  {"word": "benefit", "meaning": "이익", "day": 3, "no": 43, "q": "31"},
+  {"word": "scarcity", "meaning": "희소성", "day": 3, "no": 44, "q": "31"},
+  {"word": "reproduce", "meaning": "복제하다", "day": 3, "no": 45, "q": "31"},
+  {"word": "transport", "meaning": "이동시키다", "day": 3, "no": 46, "q": "31"},
+  {"word": "in the blink of an eye", "meaning": "눈 깜짝할 사이에", "day": 3, "no": 47, "q": "31"},
+  {"word": "communicate", "meaning": "의사소통하다", "day": 3, "no": 48, "q": "31"},
+  {"word": "light-year", "meaning": "광년", "day": 3, "no": 49, "q": "31"},
+  {"word": "humanity", "meaning": "인류", "day": 3, "no": 50, "q": "31"},
+  {"word": "participate in", "meaning": "~에 참여하다", "day": 3, "no": 51, "q": "31"},
+  {"word": "prosperity", "meaning": "번영, 풍요", "day": 3, "no": 52, "q": "31"},
+  {"word": "generative", "meaning": "생성형의", "day": 3, "no": 53, "q": "31"},
+  {"word": "potential", "meaning": "잠재력", "day": 3, "no": 54, "q": "31"},
+  {"word": "dimension", "meaning": "측면, 차원", "day": 3, "no": 55, "q": "31"},
+  {"word": "similarly", "meaning": "마찬가지로", "day": 3, "no": 56, "q": "31"},
+  {"word": "abundant", "meaning": "풍부한", "day": 3, "no": 57, "q": "31"},
+  {"word": "or otherwise", "meaning": "그렇지 않건", "day": 3, "no": 58, "q": "32"},
+  {"word": "customer service", "meaning": "고객 서비스 (센터)", "day": 3, "no": 59, "q": "32"},
+  {"word": "concern", "meaning": "우려 사항, 걱정", "day": 3, "no": 60, "q": "32"},
+  {"word": "address", "meaning": "해결하다, 다루다", "day": 3, "no": 61, "q": "32"},
+  {"word": "pay attention to", "meaning": "~에 주의를 기울이다", "day": 3, "no": 62, "q": "32"},
+  {"word": "key", "meaning": "핵심적인", "day": 3, "no": 63, "q": "32"},
+  {"word": "response", "meaning": "반응, 응답", "day": 3, "no": 64, "q": "32"},
+  {"word": "attend to", "meaning": "~에 주의를 기울이다", "day": 3, "no": 65, "q": "32"},
+  {"word": "completely", "meaning": "완전히", "day": 3, "no": 66, "q": "32"},
+  {"word": "outward", "meaning": "외적인, 겉으로 드러나는", "day": 3, "no": 67, "q": "32"},
+  {"word": "signal", "meaning": "신호", "day": 3, "no": 68, "q": "32"},
+  {"word": "indicate", "meaning": "나타내다, 보여 주다", "day": 3, "no": 69, "q": "32"},
+  {"word": "whether or not", "meaning": "~인지 아닌지", "day": 3, "no": 70, "q": "32"},
+  {"word": "take place", "meaning": "일어나다, 발생하다", "day": 3, "no": 71, "q": "33"},
+  {"word": "physical", "meaning": "물리적인", "day": 3, "no": 72, "q": "33"},
+  {"word": "inseparable", "meaning": "분리할 수 없는", "day": 3, "no": 73, "q": "33"},
+  {"word": "define", "meaning": "규정하다, 정의하다", "day": 3, "no": 74, "q": "33"},
+  {"word": "beneath", "meaning": "아래에", "day": 3, "no": 75, "q": "33"},
+  {"word": "intertwining", "meaning": "뒤얽힘", "day": 3, "no": 76, "q": "33"},
+  {"word": "challenge", "meaning": "이의를 제기하다", "day": 3, "no": 77, "q": "33"},
+  {"word": "passive", "meaning": "수동적인", "day": 3, "no": 78, "q": "33"},
+  {"word": "backdrop", "meaning": "배경", "day": 3, "no": 79, "q": "33"},
+  {"word": "central", "meaning": "중심적인", "day": 3, "no": 80, "q": "33"},
+  {"word": "heart", "meaning": "핵심", "day": 3, "no": 81, "q": "33"},
+  {"word": "spatial", "meaning": "공간적인", "day": 3, "no": 82, "q": "33"},
+  {"word": "framework", "meaning": "틀, 뼈대", "day": 3, "no": 83, "q": "33"},
+  {"word": "medium", "meaning": "매개체 (복수: media)", "day": 3, "no": 84, "q": "33"},
+  {"word": "context", "meaning": "상황, 맥락", "day": 3, "no": 85, "q": "33"},
+  {"word": "merely", "meaning": "단지", "day": 3, "no": 86, "q": "33"},
+  {"word": "exterior to", "meaning": "~의 외부에 있는", "day": 3, "no": 87, "q": "33"},
+  {"word": "commonly", "meaning": "일반적으로, 흔히", "day": 3, "no": 88, "q": "33"},
+  {"word": "suppose", "meaning": "생각하다, 가정하다", "day": 3, "no": 89, "q": "33"},
+  {"word": "literary", "meaning": "문학의", "day": 3, "no": 90, "q": "33"},
+  {"word": "critic", "meaning": "비평가", "day": 3, "no": 91, "q": "33"},
+  {"word": "make the point", "meaning": "요점을 말하다", "day": 3, "no": 92, "q": "33"},
+  {"word": "elegantly", "meaning": "유려하게, 우아하게", "day": 3, "no": 93, "q": "33"},
+  {"word": "surround", "meaning": "둘러싸다", "day": 3, "no": 94, "q": "33"},
+  {"word": "wrap oneself up in", "meaning": "~을 몸에 두르다", "day": 3, "no": 95, "q": "33"},
+  {"word": "garment", "meaning": "의복, 옷", "day": 3, "no": 96, "q": "33"},
+  {"word": "at one and the same time", "meaning": "동시에", "day": 3, "no": 97, "q": "33"},
+  {"word": "disguise", "meaning": "변장", "day": 3, "no": 98, "q": "33"},
+  {"word": "characterization", "meaning": "특징짓기, (성격) 묘사", "day": 3, "no": 99, "q": "33"},
+  {"word": "abstraction", "meaning": "추상적 개념", "day": 3, "no": 100, "q": "33"},
+  {"word": "no matter how", "meaning": "아무리 ~하더라도", "day": 4, "no": 1, "q": "34"},
+  {"word": "delineate", "meaning": "~의 경계를 정하다", "day": 4, "no": 2, "q": "34"},
+  {"word": "evolutionary", "meaning": "진화의", "day": 4, "no": 3, "q": "34"},
+  {"word": "take ~ as a given", "meaning": "~을 주어진(당연한) 것으로 받아들이다", "day": 4, "no": 4, "q": "34"},
+  {"word": "emerge", "meaning": "나타나다, 출현하다", "day": 4, "no": 5, "q": "34"},
+  {"word": "particular", "meaning": "특정한", "day": 4, "no": 6, "q": "34"},
+  {"word": "indeed", "meaning": "실제로", "day": 4, "no": 7, "q": "34"},
+  {"word": "simplify", "meaning": "단순화하다", "day": 4, "no": 8, "q": "34"},
+  {"word": "assumption", "meaning": "가정", "day": 4, "no": 9, "q": "34"},
+  {"word": "nature", "meaning": "성격, 본질", "day": 4, "no": 10, "q": "34"},
+  {"word": "present", "meaning": "제시하다", "day": 4, "no": 11, "q": "34"},
+  {"word": "verbal", "meaning": "언어의, 말의", "day": 4, "no": 12, "q": "34"},
+  {"word": "biological", "meaning": "생물학적인", "day": 4, "no": 13, "q": "34"},
+  {"word": "evolution", "meaning": "진화", "day": 4, "no": 14, "q": "34"},
+  {"word": "variation", "meaning": "변이", "day": 4, "no": 15, "q": "34"},
+  {"word": "generation", "meaning": "생성", "day": 4, "no": 16, "q": "34"},
+  {"word": "inheritance", "meaning": "유전", "day": 4, "no": 17, "q": "34"},
+  {"word": "somehow", "meaning": "어떻게든", "day": 4, "no": 18, "q": "34"},
+  {"word": "physicist", "meaning": "물리학자", "day": 4, "no": 19, "q": "34"},
+  {"word": "mass", "meaning": "질량", "day": 4, "no": 20, "q": "34"},
+  {"word": "charge", "meaning": "전하", "day": 4, "no": 21, "q": "34"},
+  {"word": "particle", "meaning": "입자", "day": 4, "no": 22, "q": "34"},
+  {"word": "atomic", "meaning": "원자의", "day": 4, "no": 23, "q": "34"},
+  {"word": "bond", "meaning": "결합", "day": 4, "no": 24, "q": "34"},
+  {"word": "attempt to", "meaning": "~하려고 시도하다", "day": 4, "no": 25, "q": "34"},
+  {"word": "electron", "meaning": "전자", "day": 4, "no": 26, "q": "34"},
+  {"word": "measured", "meaning": "측정된", "day": 4, "no": 27, "q": "34"},
+  {"word": "value", "meaning": "값, 가치", "day": 4, "no": 28, "q": "34"},
+  {"word": "move on", "meaning": "넘어가다", "day": 4, "no": 29, "q": "34"},
+  {"word": "analysis", "meaning": "분석", "day": 4, "no": 30, "q": "34"},
+  {"word": "accounting", "meaning": "설명", "day": 4, "no": 31, "q": "34"},
+  {"word": "recognition", "meaning": "인정, 인식", "day": 4, "no": 32, "q": "35"},
+  {"word": "burnout", "meaning": "번아웃, 극도의 피로", "day": 4, "no": 33, "q": "35"},
+  {"word": "occupational", "meaning": "직업의", "day": 4, "no": 34, "q": "35"},
+  {"word": "mark", "meaning": "나타내다, 표시하다", "day": 4, "no": 35, "q": "35"},
+  {"word": "discourse", "meaning": "담론", "day": 4, "no": 36, "q": "35"},
+  {"word": "workplace", "meaning": "직장", "day": 4, "no": 37, "q": "35"},
+  {"word": "mental health", "meaning": "정신 건강", "day": 4, "no": 38, "q": "35"},
+  {"word": "designation", "meaning": "지정", "day": 4, "no": 39, "q": "35"},
+  {"word": "reframe", "meaning": "재구성하다", "day": 4, "no": 40, "q": "35"},
+  {"word": "clinical", "meaning": "임상의", "day": 4, "no": 41, "q": "35"},
+  {"word": "assessment", "meaning": "평가", "day": 4, "no": 42, "q": "35"},
+  {"word": "organizational", "meaning": "조직의", "day": 4, "no": 43, "q": "35"},
+  {"word": "responsibility", "meaning": "책임", "day": 4, "no": 44, "q": "35"},
+  {"word": "shift", "meaning": "이동시키다; 전환", "day": 4, "no": 45, "q": "35"},
+  {"word": "systemic", "meaning": "시스템 차원의, 체계적인", "day": 4, "no": 46, "q": "35"},
+  {"word": "prevention", "meaning": "예방", "day": 4, "no": 47, "q": "35"},
+  {"word": "invite A to V", "meaning": "A가 ~하도록 이끌다", "day": 4, "no": 48, "q": "35"},
+  {"word": "employer", "meaning": "고용주", "day": 4, "no": 49, "q": "35"},
+  {"word": "adopt", "meaning": "채택하다", "day": 4, "no": 50, "q": "35"},
+  {"word": "structural", "meaning": "구조적인", "day": 4, "no": 51, "q": "35"},
+  {"word": "intervention", "meaning": "개입", "day": 4, "no": 52, "q": "35"},
+  {"word": "rely on", "meaning": "~에 의존하다", "day": 4, "no": 53, "q": "35"},
+  {"word": "solely", "meaning": "오직, 단지", "day": 4, "no": 54, "q": "35"},
+  {"word": "remedy", "meaning": "해결책, 치료법", "day": 4, "no": 55, "q": "35"},
+  {"word": "in practice", "meaning": "실제로", "day": 4, "no": 56, "q": "35"},
+  {"word": "clinician", "meaning": "임상의(사)", "day": 4, "no": 57, "q": "35"},
+  {"word": "collaborate with", "meaning": "~와 협력하다", "day": 4, "no": 58, "q": "35"},
+  {"word": "leadership", "meaning": "지도부, 리더십", "day": 4, "no": 59, "q": "35"},
+  {"word": "root cause", "meaning": "근본 원인", "day": 4, "no": 60, "q": "35"},
+  {"word": "failing", "meaning": "결점, 약점", "day": 4, "no": 61, "q": "35"},
+  {"word": "resilience", "meaning": "회복 탄력성", "day": 4, "no": 62, "q": "35"},
+  {"word": "rooted in", "meaning": "~에 뿌리를 둔", "day": 4, "no": 63, "q": "35"},
+  {"word": "practice", "meaning": "관행", "day": 4, "no": 64, "q": "35"},
+  {"word": "socioeconomic", "meaning": "사회 경제적인", "day": 4, "no": 65, "q": "35"},
+  {"word": "essential", "meaning": "필수적인", "day": 4, "no": 66, "q": "35"},
+  {"word": "burden", "meaning": "부담", "day": 4, "no": 67, "q": "35"},
+  {"word": "cope", "meaning": "대처하다", "day": 4, "no": 68, "q": "35"},
+  {"word": "adapt", "meaning": "적응하다", "day": 4, "no": 69, "q": "35"},
+  {"word": "motion", "meaning": "운동, 움직임", "day": 4, "no": 70, "q": "36"},
+  {"word": "disturb", "meaning": "교란하다, 방해하다", "day": 4, "no": 71, "q": "36"},
+  {"word": "molecule", "meaning": "분자", "day": 4, "no": 72, "q": "36"},
+  {"word": "medium", "meaning": "매질", "day": 4, "no": 73, "q": "36"},
+  {"word": "note", "meaning": "지적하다, 언급하다", "day": 4, "no": 74, "q": "36"},
+  {"word": "wave", "meaning": "파동", "day": 4, "no": 75, "q": "36"},
+  {"word": "colorless", "meaning": "색이 없는", "day": 4, "no": 76, "q": "36"},
+  {"word": "occur", "meaning": "일어나다", "day": 4, "no": 77, "q": "36"},
+  {"word": "the same is true of", "meaning": "~도 마찬가지이다", "day": 4, "no": 78, "q": "36"},
+  {"word": "eardrum", "meaning": "고막", "day": 4, "no": 79, "q": "36"},
+  {"word": "nothing more than", "meaning": "~에 불과한", "day": 4, "no": 80, "q": "36"},
+  {"word": "disturbance", "meaning": "교란, 방해", "day": 4, "no": 81, "q": "36"},
+  {"word": "measure", "meaning": "측정하다", "day": 4, "no": 82, "q": "36"},
+  {"word": "gauge", "meaning": "측정기", "day": 4, "no": 83, "q": "36"},
+  {"word": "instrument", "meaning": "도구, 기구", "day": 4, "no": 84, "q": "36"},
+  {"word": "philosophical", "meaning": "철학적인", "day": 4, "no": 85, "q": "36"},
+  {"word": "riddle", "meaning": "수수께끼, 난제", "day": 4, "no": 86, "q": "36"},
+  {"word": "concept", "meaning": "개념", "day": 4, "no": 87, "q": "36"},
+  {"word": "product", "meaning": "산물", "day": 4, "no": 88, "q": "36"},
+  {"word": "creature", "meaning": "생명체, 생물", "day": 4, "no": 89, "q": "36"},
+  {"word": "mess", "meaning": "혼란, 엉망", "day": 4, "no": 90, "q": "36"},
+  {"word": "collaborate", "meaning": "협업하다", "day": 4, "no": 91, "q": "37"},
+  {"word": "face to face", "meaning": "대면하여", "day": 4, "no": 92, "q": "37"},
+  {"word": "range", "meaning": "범위", "day": 4, "no": 93, "q": "37"},
+  {"word": "cue", "meaning": "단서, 신호", "day": 4, "no": 94, "q": "37"},
+  {"word": "task", "meaning": "작업, 과제", "day": 4, "no": 95, "q": "37"},
+  {"word": "subset", "meaning": "부분 집합", "day": 4, "no": 96, "q": "37"},
+  {"word": "describe A as B", "meaning": "A를 B라고 묘사하다", "day": 4, "no": 97, "q": "37"},
+  {"word": "seamless", "meaning": "이음매 없는, 매끄러운", "day": 4, "no": 98, "q": "37"},
+  {"word": "functional", "meaning": "기능적인", "day": 4, "no": 99, "q": "37"},
+  {"word": "separation", "meaning": "분리", "day": 4, "no": 100, "q": "37"},
+  {"word": "remotely", "meaning": "원격으로", "day": 5, "no": 1, "q": "37"},
+  {"word": "separate A from B", "meaning": "A를 B로부터 분리하다", "day": 5, "no": 2, "q": "37"},
+  {"word": "video conferencing", "meaning": "화상 회의", "day": 5, "no": 3, "q": "37"},
+  {"word": "collaborator", "meaning": "협업자", "day": 5, "no": 4, "q": "37"},
+  {"word": "shared", "meaning": "공유된", "day": 5, "no": 5, "q": "37"},
+  {"word": "artificial", "meaning": "인위적인", "day": 5, "no": 6, "q": "37"},
+  {"word": "seam", "meaning": "갈라진 틈, 이음매", "day": 5, "no": 7, "q": "37"},
+  {"word": "impact", "meaning": "영향", "day": 5, "no": 8, "q": "37"},
+  {"word": "predict", "meaning": "예측하다", "day": 5, "no": 9, "q": "37"},
+  {"word": "psychologist", "meaning": "심리학자", "day": 5, "no": 10, "q": "38"},
+  {"word": "certain", "meaning": "확신하는", "day": 5, "no": 11, "q": "38"},
+  {"word": "general knowledge", "meaning": "일반 상식", "day": 5, "no": 12, "q": "38"},
+  {"word": "trivia", "meaning": "잡학적 지식", "day": 5, "no": 13, "q": "38"},
+  {"word": "statement", "meaning": "진술(문)", "day": 5, "no": 14, "q": "38"},
+  {"word": "evaluate", "meaning": "평가하다", "day": 5, "no": 15, "q": "38"},
+  {"word": "interval", "meaning": "간격", "day": 5, "no": 16, "q": "38"},
+  {"word": "crucially", "meaning": "결정적으로", "day": 5, "no": 17, "q": "38"},
+  {"word": "repeat", "meaning": "반복하다", "day": 5, "no": 18, "q": "38"},
+  {"word": "compare", "meaning": "비교하다", "day": 5, "no": 19, "q": "38"},
+  {"word": "versus", "meaning": "~ 대(對)", "day": 5, "no": 20, "q": "38"},
+  {"word": "astonishing", "meaning": "놀라운", "day": 5, "no": 21, "q": "38"},
+  {"word": "regardless of", "meaning": "~와 관계없이", "day": 5, "no": 22, "q": "38"},
+  {"word": "claim", "meaning": "주장", "day": 5, "no": 23, "q": "38"},
+  {"word": "as a function of", "meaning": "~에 따라", "day": 5, "no": 24, "q": "38"},
+  {"word": "repetition", "meaning": "반복", "day": 5, "no": 25, "q": "38"},
+  {"word": "illusory", "meaning": "착각의, 실체가 없는", "day": 5, "no": 26, "q": "38"},
+  {"word": "surface", "meaning": "표면", "day": 5, "no": 27, "q": "39"},
+  {"word": "constant", "meaning": "일정한", "day": 5, "no": 28, "q": "39"},
+  {"word": "air pressure", "meaning": "기압", "day": 5, "no": 29, "q": "39"},
+  {"word": "equal to", "meaning": "~와 같은", "day": 5, "no": 30, "q": "39"},
+  {"word": "square meter", "meaning": "제곱미터", "day": 5, "no": 31, "q": "39"},
+  {"word": "external", "meaning": "외부의", "day": 5, "no": 32, "q": "39"},
+  {"word": "balance", "meaning": "균형을 맞추다", "day": 5, "no": 33, "q": "39"},
+  {"word": "internal", "meaning": "내부의", "day": 5, "no": 34, "q": "39"},
+  {"word": "lung", "meaning": "폐", "day": 5, "no": 35, "q": "39"},
+  {"word": "cavity", "meaning": "(빈) 공간", "day": 5, "no": 36, "q": "39"},
+  {"word": "dive", "meaning": "잠수", "day": 5, "no": 37, "q": "39"},
+  {"word": "in addition to", "meaning": "~ 외에도, ~에 더해", "day": 5, "no": 38, "q": "39"},
+  {"word": "atmospheric", "meaning": "대기의", "day": 5, "no": 39, "q": "39"},
+  {"word": "act on", "meaning": "~에 작용하다", "day": 5, "no": 40, "q": "39"},
+  {"word": "submerge", "meaning": "물속에 잠그다", "day": 5, "no": 41, "q": "39"},
+  {"word": "surrounding", "meaning": "주변의", "day": 5, "no": 42, "q": "39"},
+  {"word": "maintain", "meaning": "유지하다", "day": 5, "no": 43, "q": "39"},
+  {"word": "breathing", "meaning": "호흡(용)의", "day": 5, "no": 44, "q": "39"},
+  {"word": "mixture", "meaning": "혼합물", "day": 5, "no": 45, "q": "39"},
+  {"word": "supply", "meaning": "공급하다", "day": 5, "no": 46, "q": "39"},
+  {"word": "apply", "meaning": "(힘을) 가하다", "day": 5, "no": 47, "q": "39"},
+  {"word": "proportionally", "meaning": "비례하여", "day": 5, "no": 48, "q": "39"},
+  {"word": "depth", "meaning": "깊이", "day": 5, "no": 49, "q": "39"},
+  {"word": "it follows that", "meaning": "따라서 ~이다", "day": 5, "no": 50, "q": "39"},
+  {"word": "stabilize", "meaning": "안정시키다", "day": 5, "no": 51, "q": "39"},
+  {"word": "atmosphere", "meaning": "기압(단위); 대기", "day": 5, "no": 52, "q": "39"},
+  {"word": "threat", "meaning": "위협", "day": 5, "no": 53, "q": "40"},
+  {"word": "predator", "meaning": "포식자", "day": 5, "no": 54, "q": "40"},
+  {"word": "issue", "meaning": "내보내다, 발행하다", "day": 5, "no": 55, "q": "40"},
+  {"word": "chemical", "meaning": "화학적인", "day": 5, "no": 56, "q": "40"},
+  {"word": "alarm call", "meaning": "경고 신호", "day": 5, "no": 57, "q": "40"},
+  {"word": "incredibly", "meaning": "매우, 믿을 수 없을 만큼", "day": 5, "no": 58, "q": "40"},
+  {"word": "specific", "meaning": "독특한, 구체적인", "day": 5, "no": 59, "q": "40"},
+  {"word": "comprehensible", "meaning": "이해할 수 있는", "day": 5, "no": 60, "q": "40"},
+  {"word": "kin", "meaning": "친족", "day": 5, "no": 61, "q": "40"},
+  {"word": "occasion", "meaning": "경우, 때", "day": 5, "no": 62, "q": "40"},
+  {"word": "attack", "meaning": "공격하다", "day": 5, "no": 63, "q": "40"},
+  {"word": "hostile", "meaning": "적대적인", "day": 5, "no": 64, "q": "40"},
+  {"word": "territory", "meaning": "지역, 영역", "day": 5, "no": 65, "q": "40"},
+  {"word": "signal", "meaning": "신호를 보내다", "day": 5, "no": 66, "q": "40"},
+  {"word": "phrase", "meaning": "어구, 표현", "day": 5, "no": 67, "q": "40"},
+  {"word": "coded", "meaning": "암호화된", "day": 5, "no": 68, "q": "40"},
+  {"word": "whisper", "meaning": "속삭임", "day": 5, "no": 69, "q": "40"},
+  {"word": "broadcast", "meaning": "널리 알리다, 방송하다", "day": 5, "no": 70, "q": "40"},
+  {"word": "so to speak", "meaning": "말하자면", "day": 5, "no": 71, "q": "40"},
+  {"word": "confirm", "meaning": "확인하다", "day": 5, "no": 72, "q": "40"},
+  {"word": "beneficial", "meaning": "이로운", "day": 5, "no": 73, "q": "40"},
+  {"word": "not only A but also B", "meaning": "A뿐만 아니라 B도", "day": 5, "no": 74, "q": "40"},
+  {"word": "tough", "meaning": "힘든", "day": 5, "no": 75, "q": "40"},
+  {"word": "mate with", "meaning": "~와 짝짓기하다", "day": 5, "no": 76, "q": "40"},
+  {"word": "bring in", "meaning": "불러들이다", "day": 5, "no": 77, "q": "40"},
+  {"word": "pollinator", "meaning": "꽃가루 매개자", "day": 5, "no": 78, "q": "40"},
+  {"word": "compared to", "meaning": "~에 비해", "day": 5, "no": 79, "q": "40"},
+  {"word": "broadly", "meaning": "널리", "day": 5, "no": 80, "q": "40"},
+  {"word": "understandable", "meaning": "이해할 수 있는", "day": 5, "no": 81, "q": "40"},
+  {"word": "thereby", "meaning": "그렇게 함으로써", "day": 5, "no": 82, "q": "40"},
+  {"word": "benefit", "meaning": "이롭게 하다", "day": 5, "no": 83, "q": "40"},
+  {"word": "infinite", "meaning": "무한한", "day": 5, "no": 84, "q": "41~42"},
+  {"word": "scroll", "meaning": "스크롤", "day": 5, "no": 85, "q": "41~42"},
+  {"word": "autoplay", "meaning": "자동 재생(하다)", "day": 5, "no": 86, "q": "41~42"},
+  {"word": "require", "meaning": "요구하다", "day": 5, "no": 87, "q": "41~42"},
+  {"word": "account", "meaning": "계정", "day": 5, "no": 88, "q": "41~42"},
+  {"word": "purchase", "meaning": "구매", "day": 5, "no": 89, "q": "41~42"},
+  {"word": "interfere with", "meaning": "~을 방해하다", "day": 5, "no": 90, "q": "41~42"},
+  {"word": "sustainability", "meaning": "지속 가능성", "day": 5, "no": 91, "q": "41~42"},
+  {"word": "encourage", "meaning": "부추기다, 장려하다", "day": 5, "no": 92, "q": "41~42"},
+  {"word": "overconsumption", "meaning": "과잉 소비", "day": 5, "no": 93, "q": "41~42"},
+  {"word": "attention", "meaning": "주의(력)", "day": 5, "no": 94, "q": "41~42"},
+  {"word": "processing", "meaning": "처리", "day": 5, "no": 95, "q": "41~42"},
+  {"word": "force A to V", "meaning": "A가 ~하도록 강요하다", "day": 5, "no": 96, "q": "41~42"},
+  {"word": "consume", "meaning": "소비하다", "day": 5, "no": 97, "q": "41~42"},
+  {"word": "deliver", "meaning": "전달하다", "day": 5, "no": 98, "q": "41~42"},
+  {"word": "replace A with B", "meaning": "A를 B로 대체하다", "day": 5, "no": 99, "q": "41~42"},
+  {"word": "static", "meaning": "정적인, 움직이지 않는", "day": 5, "no": 100, "q": "41~42"},
+  {"word": "artwork", "meaning": "그림, 삽화", "day": 6, "no": 1, "q": "41~42"},
+  {"word": "by default", "meaning": "기본값으로", "day": 6, "no": 2, "q": "41~42"},
+  {"word": "significantly", "meaning": "상당히", "day": 6, "no": 3, "q": "41~42"},
+  {"word": "disable", "meaning": "비활성화하다", "day": 6, "no": 4, "q": "41~42"},
+  {"word": "bury", "meaning": "숨기다, 묻다", "day": 6, "no": 5, "q": "41~42"},
+  {"word": "settings", "meaning": "설정", "day": 6, "no": 6, "q": "41~42"},
+  {"word": "actively", "meaning": "적극적으로", "day": 6, "no": 7, "q": "41~42"},
+  {"word": "opt out", "meaning": "빠져나오다, 탈퇴하다", "day": 6, "no": 8, "q": "41~42"},
+  {"word": "acknowledge", "meaning": "인정하다", "day": 6, "no": 9, "q": "41~42"},
+  {"word": "nudge", "meaning": "(넌지시) 유도하다", "day": 6, "no": 10, "q": "41~42"},
+  {"word": "consequence", "meaning": "결과", "day": 6, "no": 11, "q": "41~42"},
+  {"word": "highlight", "meaning": "강조하다", "day": 6, "no": 12, "q": "41~42"},
+  {"word": "influence", "meaning": "영향(력)", "day": 6, "no": 13, "q": "41~42"},
+  {"word": "ethical", "meaning": "윤리적인", "day": 6, "no": 14, "q": "41~42"},
+  {"word": "transparent", "meaning": "투명한", "day": 6, "no": 15, "q": "41~42"},
+  {"word": "reversible", "meaning": "되돌릴 수 있는", "day": 6, "no": 16, "q": "41~42"},
+  {"word": "aligned with", "meaning": "~와 일치하는", "day": 6, "no": 17, "q": "41~42"},
+  {"word": "interest", "meaning": "이익, 이해관계", "day": 6, "no": 18, "q": "41~42"},
+  {"word": "responsible", "meaning": "책임감 있는", "day": 6, "no": 19, "q": "41~42"},
+  {"word": "lower-impact", "meaning": "영향이 더 적은", "day": 6, "no": 20, "q": "41~42"},
+  {"word": "alternative", "meaning": "대안", "day": 6, "no": 21, "q": "41~42"},
+  {"word": "available", "meaning": "이용 가능한", "day": 6, "no": 22, "q": "41~42"},
+  {"word": "powerless", "meaning": "무력한", "day": 6, "no": 23, "q": "41~42"},
+  {"word": "environmental", "meaning": "환경의", "day": 6, "no": 24, "q": "41~42"},
+  {"word": "remove", "meaning": "없애다, 제거하다", "day": 6, "no": 25, "q": "41~42"},
+  {"word": "agency", "meaning": "주체성, 행위 주체성", "day": 6, "no": 26, "q": "41~42"},
+  {"word": "annual", "meaning": "연례의, 매년의", "day": 6, "no": 27, "q": "43~45"},
+  {"word": "contest", "meaning": "대회", "day": 6, "no": 28, "q": "43~45"},
+  {"word": "hallway", "meaning": "복도", "day": 6, "no": 29, "q": "43~45"},
+  {"word": "enter", "meaning": "참가하다", "day": 6, "no": 30, "q": "43~45"},
+  {"word": "lack", "meaning": "부족하다", "day": 6, "no": 31, "q": "43~45"},
+  {"word": "confidence", "meaning": "자신감", "day": 6, "no": 32, "q": "43~45"},
+  {"word": "share A with B", "meaning": "A를 B와 나누다", "day": 6, "no": 33, "q": "43~45"},
+  {"word": "express oneself", "meaning": "자신을 표현하다", "day": 6, "no": 34, "q": "43~45"},
+  {"word": "set up", "meaning": "설치하다", "day": 6, "no": 35, "q": "43~45"},
+  {"word": "nearly", "meaning": "거의", "day": 6, "no": 36, "q": "43~45"},
+  {"word": "shelf", "meaning": "선반", "day": 6, "no": 37, "q": "43~45"},
+  {"word": "tipped", "meaning": "넘어진, 기울어진", "day": 6, "no": 38, "q": "43~45"},
+  {"word": "rain down", "meaning": "쏟아져 내리다", "day": 6, "no": 39, "q": "43~45"},
+  {"word": "turn A into B", "meaning": "A를 B로 바꾸다", "day": 6, "no": 40, "q": "43~45"},
+  {"word": "masterpiece", "meaning": "걸작", "day": 6, "no": 41, "q": "43~45"},
+  {"word": "cry out", "meaning": "소리치다", "day": 6, "no": 42, "q": "43~45"},
+  {"word": "sink to one's knees", "meaning": "무릎을 꿇고 주저앉다", "day": 6, "no": 43, "q": "43~45"},
+  {"word": "ruined", "meaning": "망가진", "day": 6, "no": 44, "q": "43~45"},
+  {"word": "defeated", "meaning": "낙담한, 패배한", "day": 6, "no": 45, "q": "43~45"},
+  {"word": "gently", "meaning": "부드럽게", "day": 6, "no": 46, "q": "43~45"},
+  {"word": "rest", "meaning": "(손을) 얹다", "day": 6, "no": 47, "q": "43~45"},
+  {"word": "kneel down", "meaning": "무릎을 꿇다", "day": 6, "no": 48, "q": "43~45"},
+  {"word": "give up", "meaning": "포기하다", "day": 6, "no": 49, "q": "43~45"},
+  {"word": "tremble", "meaning": "떨리다", "day": 6, "no": 50, "q": "43~45"},
+  {"word": "tilt", "meaning": "기울이다", "day": 6, "no": 51, "q": "43~45"},
+  {"word": "pull up", "meaning": "(의자를) 끌어오다", "day": 6, "no": 52, "q": "43~45"},
+  {"word": "rebuild", "meaning": "다시 쌓다, 되찾다", "day": 6, "no": 53, "q": "43~45"},
+  {"word": "melt away", "meaning": "(시간이) 녹아 사라지다", "day": 6, "no": 54, "q": "43~45"},
+  {"word": "side by side", "meaning": "나란히", "day": 6, "no": 55, "q": "43~45"},
+  {"word": "encouragement", "meaning": "격려", "day": 6, "no": 56, "q": "43~45"},
+  {"word": "gradually", "meaning": "점차", "day": 6, "no": 57, "q": "43~45"},
+  {"word": "exclaim", "meaning": "외치다", "day": 6, "no": 58, "q": "43~45"},
+  {"word": "gaze at", "meaning": "~을 바라보다", "day": 6, "no": 59, "q": "43~45"},
+  {"word": "transformed", "meaning": "변화된", "day": 6, "no": 60, "q": "43~45"},
+  {"word": "courage", "meaning": "용기", "day": 6, "no": 61, "q": "43~45"},
+  {"word": "fear", "meaning": "두려움", "day": 6, "no": 62, "q": "43~45"},
+  {"word": "wisdom", "meaning": "지혜", "day": 6, "no": 63, "q": "43~45"}
+];
+
+function disp(s) { return String(s).replace(/\u00AD/g, '-'); }
+function esc(s) {
+  return disp(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function speak(t) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(t);
+  u.lang = 'en-US';
+  u.rate = 0.85;
+  window.speechSynthesis.speak(u);
+}
+function speakFc() { speak(document.getElementById('fcword').textContent); }
+
+function shuffle(a) {
+  var b = a.slice();
+  for (var i = b.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = b[i]; b[i] = b[j]; b[j] = t;
+  }
+  return b;
+}
+
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(function() { el.style.display = 'none'; }, 1800);
+}
+
+/* 1-1 / 1-2 같은 소단위 이름 */
+function subKey(w) { return w.day + '-' + (w.no <= 50 ? 1 : 2); }
+
+/* ---------- storage (기존 기록 그대로 유지) ---------- */
+var store = {};
+try { store = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { store = {}; }
+function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
+function skey(w) { return w.word + '|' + w.meaning; }
+function getS(w) {
+  var s = store[skey(w)];
+  if (!s) return { status: '', fav: false };
+  return { status: s.status || '', fav: !!s.fav };
+}
+function setS(w, s) { store[skey(w)] = { status: s.status, fav: s.fav }; saveStore(); }
+
+/* ---------- ranges: 전체 / 1-1(1~50) / 1-2(51~100) / 1일 전체 ... ---------- */
+var DAY_LIST = [], DAY_FIRST = {};
+function buildRanges(ws) {
+  var r = [{key:'all', label:'전체', sub:'1~' + ws.length, s:0, e:ws.length, day:0, half:0}];
+  var spans = {};
+  for (var i = 0; i < ws.length; i++) {
+    var d = ws[i].day;
+    if (!spans[d]) { spans[d] = {s:i, e:i+1}; DAY_LIST.push(d); }
+    else spans[d].e = i + 1;
+  }
+  for (var k = 0; k < DAY_LIST.length; k++) {
+    var dd = DAY_LIST[k], ds = spans[dd].s, de = spans[dd].e;
+    var mid = ds;
+    while (mid < de && ws[mid].no <= 50) mid++;
+    DAY_FIRST[dd] = r.length;
+    if (mid > ds) r.push({key:dd+'-1', label:dd+'-1', sub:ws[ds].no+'~'+ws[mid-1].no, s:ds, e:mid, day:dd, half:1});
+    if (mid < de) r.push({key:dd+'-2', label:dd+'-2', sub:ws[mid].no+'~'+ws[de-1].no, s:mid, e:de, day:dd, half:2});
+    r.push({key:''+dd, label:dd+'일 전체', sub:ws[ds].no+'~'+ws[de-1].no, s:ds, e:de, day:dd, half:0});
+  }
+  return r;
+}
+var RANGES = buildRanges(rawWords);
+var FIRST_RI = DAY_FIRST[DAY_LIST[0]];
+
+function rangeTitle(r) {
+  if (!r.day) return '전체 ' + rawWords.length + '단어';
+  return r.label + ' · ' + r.sub + '번';
+}
+
+function getRI(el) {
+  var v = el.getAttribute('data-i');
+  if (v === null) v = el.value;
+  return parseInt(v, 10);
+}
+
+function renderRangeBar(barId, ri, fn, noAll) {
+  var bar = document.getElementById(barId);
+  if (!bar) return;
+  var cur = RANGES[ri];
+  var h = [];
+  h.push('<select class="rsel" onchange="' + fn + '(this)">');
+  if (!noAll) h.push('<option value="0"' + (cur.day === 0 ? ' selected' : '') + '>전체</option>');
+  for (var k = 0; k < DAY_LIST.length; k++) {
+    var d = DAY_LIST[k];
+    h.push('<option value="' + DAY_FIRST[d] + '"' + (cur.day === d ? ' selected' : '') + '>Day ' + d + '</option>');
+  }
+  h.push('</select>');
+  h.push('<div class="rseg">');
+  if (cur.day) {
+    for (var i = 0; i < RANGES.length; i++) {
+      var r = RANGES[i];
+      if (r.day !== cur.day) continue;
+      var lb = r.half ? r.label : '전체';
+      h.push('<button class="rbtn' + (i === ri ? ' on' : '') + '" data-i="' + i + '" onclick="' + fn + '(this)">' + lb + '<small>' + r.sub + '</small></button>');
+    }
+  } else {
+    h.push('<button class="rbtn on">전체 ' + rawWords.length + '단어<small>Day를 고르면 1-1 / 1-2로 나뉘어요</small></button>');
+  }
+  h.push('</div>');
+  bar.innerHTML = h.join('');
+}
+
+function wordsForRange(ri) {
+  var r = RANGES[ri];
+  return rawWords.slice(r.s, r.e);
+}
+
+/* ---------- tab 1: word list ---------- */
+var wri = FIRST_RI;
+var wfilter = 'all';
+function setWR(el) { wri = getRI(el); renderList(); window.scrollTo(0, 0); }
+function setFilter(f) {
+  wfilter = f;
+  document.getElementById('flt-all').classList.toggle('on', f === 'all');
+  document.getElementById('flt-unk').classList.toggle('on', f === 'unk');
+  document.getElementById('flt-fav').classList.toggle('on', f === 'fav');
+  renderList();
+}
+function renderList() {
+  renderRangeBar('wrbar', wri, 'setWR');
+  var pool = wordsForRange(wri);
+  var q = document.getElementById('wsearch').value.replace(/^\s+|\s+$/g, '').toLowerCase();
+  var qNum = /^\d+$/.test(q) ? parseInt(q, 10) : -1;
+  var list = [];
+  var knownCnt = 0;
+  for (var k = 0; k < pool.length; k++) {
+    var pw = pool[k], ps = getS(pw);
+    if (ps.status === 'known') knownCnt++;
+    if (wfilter === 'unk' && ps.status === 'known') continue;
+    if (wfilter === 'fav' && !ps.fav) continue;
+    if (q) {
+      var qm = q.match(/^(\d+)\s*번$/);
+      if (qm) { if (String(pw.q || '').split('~')[0] !== qm[1]) continue; }
+      else if (qNum >= 0) { if (pw.no !== qNum) continue; }
+      else if (disp(pw.word).toLowerCase().indexOf(q) < 0 && disp(pw.meaning).toLowerCase().indexOf(q) < 0) continue;
+    }
+    list.push(pw);
+  }
+  var h = [];
+  var lastSub = '';
+  var showDiv = !RANGES[wri].half;
+  for (var i = 0; i < list.length; i++) {
+    var w = list[i], s = getS(w);
+    var known = s.status === 'known', fav = s.fav;
+    if (showDiv && subKey(w) !== lastSub) {
+      lastSub = subKey(w);
+      h.push('<div class="divider">■ ' + lastSub + ' (' + (w.no <= 50 ? '1~50' : '51~100') + '번)</div>');
+    }
+    h.push('<div class="wcard' + (known ? ' known' : '') + '">');
+    h.push('<button class="chk' + (known ? ' on' : '') + '" data-wi="' + i + '" onclick="toggleKnown(this)">' + (known ? '✔' : '') + '</button>');
+    h.push('<div class="wno">' + w.no + '<small>' + subKey(w) + '</small></div>');
+    h.push('<div class="wbody">');
+    h.push('<div class="wword">' + esc(w.word) + '</div>');
+    h.push('<div class="wmean">' + esc(w.meaning) + (w.q ? '<span class="wq">' + w.q + '번</span>' : '') + '</div>');
+    h.push('</div>');
+    h.push('<div class="wacts">');
+    h.push('<button class="ibtn" data-w="' + esc(w.word) + '" onclick="speak(this.dataset.w)">🔊</button>');
+    h.push('<button class="ibtn favbtn' + (fav ? ' on' : '') + '" data-wi="' + i + '" onclick="toggleFav(this)">' + (fav ? '★' : '☆') + '</button>');
+    h.push('</div>');
+    h.push('</div>');
+  }
+  if (!list.length) h.push('<div class="empty">표시할 단어가 없어요</div>');
+  document.getElementById('wlist').innerHTML = h.join('');
+  document.getElementById('wstat').innerHTML = '<b>' + esc(rangeTitle(RANGES[wri])) + '</b> · 표시 ' + list.length + '개 · 알아요 ' + knownCnt + '/' + pool.length;
+  window._wlist = list;
+}
+function toggleKnown(el) {
+  var w = window._wlist[parseInt(el.getAttribute('data-wi'), 10)];
+  if (!w) return;
+  var s = getS(w);
+  s.status = s.status === 'known' ? '' : 'known';
+  setS(w, s);
+  renderList();
+}
+function toggleFav(el) {
+  var w = window._wlist[parseInt(el.getAttribute('data-wi'), 10)];
+  if (!w) return;
+  var s = getS(w);
+  s.fav = !s.fav;
+  setS(w, s);
+  renderList();
+}
+
+/* ---------- tab 2: flashcard ---------- */
+var fri = FIRST_RI, fcPool = [], fcIdx = 0, fcFlipped = false, fcTX = 0;
+function setFCR(el) { fri = getRI(el); fcIdx = 0; fcInit(); }
+var fcEvReg = false;
+function fcRegisterEvents() {
+  if (fcEvReg) return;
+  fcEvReg = true;
+  var card = document.getElementById('fccard');
+  card.addEventListener('click', function(e) {
+    if (e.target.id === 'fcfavbtn') return;
+    fcFlip();
+  });
+  card.addEventListener('touchstart', function(e) {
+    fcTX = e.touches[0].clientX;
+  }, {passive:true});
+  card.addEventListener('touchend', function(e) {
+    var dx = e.changedTouches[0].clientX - fcTX;
+    if (Math.abs(dx) > 50) { if (dx < 0) fcNext(); else fcPrev(); }
+  }, {passive:true});
+}
+function fcInit() {
+  renderRangeBar('fcrbar', fri, 'setFCR');
+  fcPool = wordsForRange(fri);
+  if (fcIdx >= fcPool.length) fcIdx = 0;
+  fcRegisterEvents();
+  fcShow();
+}
+function fcShow() {
+  if (!fcPool.length) return;
+  fcFlipped = false;
+  var w = fcPool[fcIdx];
+  document.getElementById('fcno').textContent = subKey(w) + ' · ' + w.no + '번' + (w.q ? ' · ' + w.q + '번 지문' : '');
+  document.getElementById('fcword').textContent = disp(w.word);
+  document.getElementById('fcmean').textContent = disp(w.meaning);
+  document.getElementById('fcmean').style.display = 'none';
+  document.getElementById('fctap').style.display = 'block';
+  document.getElementById('fcctr').textContent = (fcIdx+1) + '/' + fcPool.length;
+  document.getElementById('fcfavbtn').textContent = getS(w).fav ? '★' : '☆';
+}
+function fcFlip() {
+  if (fcFlipped) return;
+  if (!fcPool.length) return;
+  fcFlipped = true;
+  document.getElementById('fcmean').style.display = 'block';
+  document.getElementById('fctap').style.display = 'none';
+  speak(fcPool[fcIdx].word);
+}
+function fcNext() { if (!fcPool.length) return; fcIdx = (fcIdx + 1) % fcPool.length; fcShow(); }
+function fcPrev() { if (!fcPool.length) return; fcIdx = (fcIdx - 1 + fcPool.length) % fcPool.length; fcShow(); }
+function fcToggleFav() {
+  if (!fcPool.length) return;
+  var w = fcPool[fcIdx];
+  var s = getS(w);
+  s.fav = !s.fav;
+  setS(w, s);
+  document.getElementById('fcfavbtn').textContent = s.fav ? '★' : '☆';
+}
+
+/* ---------- tab 3: test (4-choice, 기존 방식 그대로) ---------- */
+var tri = FIRST_RI, tName = '', tQs = [], tIdx = 0, tCorrect = 0, tResults = [], tLocked = false, tStarted = false, tRangeLabel = '';
+var T_COUNT = 50;
+function setTR(el) { tri = getRI(el); renderRangeBar('trbar', tri, 'setTR'); }
+function tSetup() {
+  if (tStarted) return;
+  var h = [];
+  h.push('<div class="tbox">');
+  h.push('<div class="tlabel">이름</div>');
+  h.push('<input class="tinput" id="tname" type="text" placeholder="이름을 입력하세요" value="' + esc(tName) + '">');
+  h.push('<div class="tlabel">문제 수</div>');
+  h.push('<div class="qcnt"><span class="qbtn">50문제</span></div>');
+  h.push('<div class="tlabel">범위</div>');
+  h.push('<div class="rpick" id="trbar"></div>');
+  h.push('<button class="pbtn" onclick="tStart()">테스트 시작 ▶</button>');
+  h.push('</div>');
+  document.getElementById('tarea').innerHTML = h.join('');
+  renderRangeBar('trbar', tri, 'setTR');
+}
+function tStart() {
+  var nm = document.getElementById('tname').value.replace(/^\s+|\s+$/g, '');
+  if (!nm) { alert('이름을 입력해 주세요.'); return; }
+  tName = nm;
+  tRangeLabel = rangeTitle(RANGES[tri]);
+  var pool = shuffle(wordsForRange(tri));
+  tQs = pool.slice(0, Math.min(T_COUNT, pool.length));
+  tIdx = 0; tCorrect = 0; tResults = []; tStarted = true;
+  tRenderQ();
+}
+function tBuildOptions(w) {
+  var cands = shuffle(rawWords);
+  var opts = [w.meaning];
+  for (var i = 0; i < cands.length && opts.length < 4; i++) {
+    var m = cands[i].meaning;
+    if (opts.indexOf(m) < 0) opts.push(m);
+  }
+  return shuffle(opts);
+}
+function tRenderQ() {
+  tLocked = false;
+  var w = tQs[tIdx];
+  var opts = tBuildOptions(w);
+  var total = tQs.length;
+  var h = [];
+  h.push('<div class="ptrack"><div class="pfill" style="width:' + Math.round(tIdx / total * 100) + '%"></div></div>');
+  h.push('<div class="tmeta"><span>' + (tIdx + 1) + ' / ' + total + '</span><span class="ok">✔ 맞춤 ' + tCorrect + '</span></div>');
+  h.push('<div class="tq">');
+  h.push('<div class="tqno">' + subKey(w) + ' · ' + w.no + '번' + (w.q ? ' · ' + w.q + '번 지문' : '') + '</div>');
+  h.push('<div class="tqword">' + esc(w.word) + '</div>');
+  h.push('<div class="tqpron">' + (w.pron ? esc(w.pron) : '') + '</div>');
+  h.push('<button class="tqspk" data-w="' + esc(w.word) + '" onclick="speak(this.dataset.w)">🔊</button>');
+  h.push('</div>');
+  h.push('<div id="toptions">');
+  for (var i = 0; i < opts.length; i++) {
+    h.push('<button class="topt" data-oi="' + i + '">' + esc(opts[i]) + '</button>');
+  }
+  h.push('</div>');
+  h.push('<button class="pbtn" id="t-next-btn" onclick="tNext()">' + (tIdx === total - 1 ? '결과 보기 →' : '다음 →') + '</button>');
+  document.getElementById('tarea').innerHTML = h.join('');
+  var btns = document.querySelectorAll('#toptions .topt');
+  for (var j = 0; j < btns.length; j++) {
+    (function(b, val) {
+      b.addEventListener('click', function() { tAnswer(b, val, w.meaning); });
+    })(btns[j], opts[j]);
+  }
+  speak(w.word);
+}
+function tAnswer(el, chosen, correct) {
+  if (tLocked) return;
+  tLocked = true;
+  var opts = document.querySelectorAll('#toptions .topt');
+  for (var i = 0; i < opts.length; i++) {
+    var b = opts[i];
+    if (b.textContent.replace(/^\s+/, '') === correct) b.className += ' correct';
+    else if (b === el) b.className += ' wrong';
+    b.style.pointerEvents = 'none';
+  }
+  var ok = (chosen === correct);
+  if (ok) tCorrect++;
+  tResults.push({ word: tQs[tIdx].word, no: tQs[tIdx].no, sub: subKey(tQs[tIdx]), meaning: correct, ans: chosen, ok: ok });
+  var meta = document.querySelector('.tmeta .ok');
+  if (meta) meta.textContent = '✔ 맞춤 ' + tCorrect;
+  document.getElementById('t-next-btn').style.display = 'block';
+}
+function tNext() {
+  if (!tLocked) return;
+  tIdx++;
+  if (tIdx >= tQs.length) { tShowResult(); return; }
+  tRenderQ();
+}
+function tEmoji(p) {
+  if (p === 100) return '🏆';
+  if (p >= 80) return '🎉';
+  if (p >= 60) return '👍';
+  return '💪';
+}
+function tShowResult() {
+  var total = tQs.length;
+  var pct = total ? Math.round(tCorrect / total * 100) : 0;
+  var wrong = [];
+  for (var i = 0; i < tResults.length; i++) if (!tResults[i].ok) wrong.push(tResults[i]);
+  var h = [];
+  h.push('<div class="tbox">');
+  h.push('<div class="rscore">');
+  h.push('<div class="remoji">' + tEmoji(pct) + '</div>');
+  h.push('<div class="rnum">' + tCorrect + ' / ' + total + '</div>');
+  h.push('<div class="rpct">' + pct + '점</div>');
+  h.push('<div class="rname">' + esc(tName) + ' · ' + esc(tRangeLabel) + '</div>');
+  h.push('</div>');
+  if (wrong.length) {
+    h.push('<div class="rsec">❌ 틀린 단어 (' + wrong.length + '개)</div>');
+    for (var j = 0; j < wrong.length; j++) {
+      var r = wrong[j];
+      h.push('<div class="ritem">');
+      h.push('<div class="rw"><small>' + r.no + '번</small>' + esc(r.word) + '</div>');
+      h.push('<div class="ra">입력: ' + esc(r.ans) + '</div>');
+      h.push('<div class="rc">정답: ' + esc(r.meaning) + '</div>');
+      h.push('</div>');
+    }
+  } else {
+    h.push('<div class="rsec" style="text-align:center;">모두 맞혔어요! 완벽해요 ✨</div>');
+  }
+  h.push('<button class="pbtn kbtn" onclick="tCopy()">📋 카톡으로 결과 복사</button>');
+  h.push('<button class="pbtn sbtn" onclick="tRestart()">↩ 다시 테스트</button>');
+  h.push('</div>');
+  document.getElementById('tarea').innerHTML = h.join('');
+}
+function tBuildText() {
+  var total = tQs.length;
+  var pct = total ? Math.round(tCorrect / total * 100) : 0;
+  var d = new Date();
+  var lines = [];
+  var wrong = [], right = [];
+  for (var i = 0; i < tResults.length; i++) {
+    if (tResults[i].ok) right.push(disp(tResults[i].word)); else wrong.push(tResults[i]);
+  }
+  lines.push('[씨유에탑 ' + SERIES + '] 테스트 결과');
+  lines.push('범위: ' + tRangeLabel);
+  lines.push('날짜: ' + d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.');
+  lines.push('이름: ' + tName);
+  lines.push('점수: ' + tCorrect + '/' + total + ' (' + pct + '점)');
+  lines.push('─────────────────');
+  lines.push('❌ 틀린 단어 (' + wrong.length + '개)');
+  for (var j = 0; j < wrong.length; j++) {
+    lines.push('  ' + wrong[j].no + '. ' + disp(wrong[j].word) + ' → 입력:' + wrong[j].ans + ' / 정답:' + wrong[j].meaning);
+  }
+  lines.push('─────────────────');
+  lines.push('✅ 맞은 단어: ' + right.join(', '));
+  return lines.join('\n');
+}
+function tCopy() {
+  var txt = tBuildText();
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); toast('결과가 복사되었어요! 카톡에 붙여넣기 하세요'); }
+    catch (e) { alert(txt); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function() {
+      toast('결과가 복사되었어요! 카톡에 붙여넣기 하세요');
+    }, fallback);
+  } else {
+    fallback();
+  }
+}
+function tRestart() { tStarted = false; tSetup(); }
+
+/* ---------- tab 4: 시험지 인쇄 (랜덤 순서 + 코드로 같은 순서 재현) ---------- */
+var pri = FIRST_RI, pMode = 'ew', pOrder = 'rand', pSeed = pNewSeed(), pShowNo = true, pShowAns = false;
+function pNewSeed() { return 100 + Math.floor(Math.random() * 900); }
+function pRng(seed) {
+  var a = seed >>> 0;
+  return function() {
+    a = (a + 0x6D2B79F5) >>> 0;
+    var t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function pHash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
+function pCurSeed() { return pOrder === 'rand' ? pSeed : 0; }
+function pCode() { return RANGES[pri].key + '-' + pCurSeed(); }
+function pItems() {
+  var ws = wordsForRange(pri).slice();
+  var seed = pCurSeed();
+  if (!seed) return ws;
+  var rnd = pRng(seed * 7919 + pHash(RANGES[pri].key));
+  for (var i = ws.length - 1; i > 0; i--) {
+    var j = Math.floor(rnd() * (i + 1));
+    var t = ws[i]; ws[i] = ws[j]; ws[j] = t;
+  }
+  return ws;
+}
+function setPR(el) { pri = getRI(el); pShowAns = false; pRender(); }
+function pSetMode(m) { pMode = m; pRender(); }
+function pSetOrder(o) { pOrder = o; pShowAns = false; pRender(); }
+function pShuffle() { pOrder = 'rand'; pSeed = pNewSeed(); pShowAns = false; pRender(); toast('새 순서로 섞었어요 · 코드 ' + pCode()); }
+function pToggleAns() { pShowAns = !pShowAns; pRender(); }
+function pToggleNo(el) { pShowNo = el.checked; pRender(); }
+
+function pSetup() {
+  var h = [];
+  h.push('<div class="tbox">');
+  h.push('<div class="tlabel">범위</div>');
+  h.push('<div class="rpick" id="prbar"></div>');
+  h.push('<div class="tlabel">문제 방식</div>');
+  h.push('<div class="filters"><button class="fbtn" id="pm-ew" onclick="pSetMode(\'ew\')">영어 → 뜻 쓰기</button><button class="fbtn" id="pm-ke" onclick="pSetMode(\'ke\')">뜻 → 영어 쓰기</button></div>');
+  h.push('<div class="tlabel">순서</div>');
+  h.push('<div class="filters"><button class="fbtn" id="po-rand" onclick="pSetOrder(\'rand\')">🔀 랜덤</button><button class="fbtn" id="po-seq" onclick="pSetOrder(\'seq\')">번호순</button></div>');
+  h.push('<label class="pchk"><input type="checkbox" id="pshowno" onchange="pToggleNo(this)"' + (pShowNo ? ' checked' : '') + '> 시험지에 단어장 번호(#12) 함께 표시</label>');
+  h.push('<div class="pcode">시험지 코드 <b id="pcode"></b><button class="qbtn" onclick="pShuffle()">🔀 다시 섞기</button></div>');
+  h.push('<div class="fchint" style="margin:6px 0 4px;text-align:left;">코드가 같으면 문제 순서도 똑같아요. 시험지 상단에 코드가 인쇄돼요.</div>');
+  h.push('<button class="pbtn" onclick="pPrint(\'q\')">🖨️ 시험지 인쇄</button>');
+  h.push('<button class="pbtn sbtn" onclick="pPrint(\'a\')">🖨️ 정답지 인쇄</button>');
+  h.push('<button class="pbtn sbtn" onclick="pPrint(\'qa\')">🖨️ 시험지 + 정답지 함께</button>');
+  h.push('<div class="fchint">카톡 안에서 열면 인쇄가 안 될 수 있어요 → 크롬·사파리·PC에서 열어주세요</div>');
+  h.push('</div>');
+
+  h.push('<div class="tbox">');
+  h.push('<div class="tlabel">📱 코드로 정답 확인 (학생용)</div>');
+  h.push('<div style="display:flex;gap:6px;"><input class="tinput" id="pcodein" type="text" inputmode="numeric" placeholder="시험지 코드 예: 1-1-482" style="margin:0;"><button class="qbtn" onclick="pLoadCode()">확인</button></div>');
+  h.push('</div>');
+
+  h.push('<div class="tbox" id="pprev">');
+  h.push('<div class="prevhead"><span id="prevtitle"></span><button class="qbtn" id="pansbtn" onclick="pToggleAns()"></button></div>');
+  h.push('<div id="prevlist"></div>');
+  h.push('</div>');
+  document.getElementById('parea').innerHTML = h.join('');
+  pRender();
+}
+function pRender() {
+  if (!document.getElementById('prbar')) return;
+  renderRangeBar('prbar', pri, 'setPR', true);
+  document.getElementById('pm-ew').classList.toggle('on', pMode === 'ew');
+  document.getElementById('pm-ke').classList.toggle('on', pMode === 'ke');
+  document.getElementById('po-rand').classList.toggle('on', pOrder === 'rand');
+  document.getElementById('po-seq').classList.toggle('on', pOrder === 'seq');
+  document.getElementById('pcode').textContent = pCode();
+  var items = pItems();
+  document.getElementById('prevtitle').textContent = '미리보기 · ' + rangeTitle(RANGES[pri]) + ' · ' + items.length + '문제';
+  document.getElementById('pansbtn').textContent = pShowAns ? '정답 가리기' : '정답 보기';
+  var h = [];
+  for (var i = 0; i < items.length; i++) {
+    var w = items[i];
+    var qv = pMode === 'ew' ? w.word : w.meaning;
+    var av = pMode === 'ew' ? w.meaning : w.word;
+    h.push('<div class="prow"><span class="pn">' + (i + 1) + '</span><span class="pq">' + esc(qv) + (pShowNo ? '<span class="po">#' + w.no + '</span>' : '') + '</span><span class="pa">' + esc(av) + '</span></div>');
+  }
+  var pl = document.getElementById('prevlist');
+  pl.innerHTML = h.join('');
+  document.getElementById('pprev').classList.toggle('showans', pShowAns);
+}
+function pLoadCode() {
+  var raw = document.getElementById('pcodein').value.replace(/[\s#]/g, '').replace(/[–—_.]/g, '-');
+  var parts = raw.split('-');
+  var key, seed;
+  if (parts.length === 3) { key = parts[0] + '-' + parts[1]; seed = parts[2]; }
+  else if (parts.length === 2) { key = parts[0]; seed = parts[1]; }
+  else { toast('코드 형식이 달라요 (예: 1-1-482)'); return; }
+  var idx = -1;
+  for (var i = 1; i < RANGES.length; i++) if (RANGES[i].key === key) { idx = i; break; }
+  seed = parseInt(seed, 10);
+  if (idx < 0 || isNaN(seed)) { toast('없는 코드예요. 다시 확인해 주세요'); return; }
+  pri = idx;
+  if (seed === 0) pOrder = 'seq'; else { pOrder = 'rand'; pSeed = seed; }
+  pShowAns = true;
+  pRender();
+  document.getElementById('pprev').scrollIntoView({behavior:'smooth', block:'start'});
+  toast(pCode() + ' 정답을 불러왔어요');
+}
+
+function pSheetHTML(chunk, startNo, isKey, page, pages) {
+  var r = RANGES[pri];
+  var modeLabel = pMode === 'ew' ? '영어 → 뜻 쓰기' : '뜻 → 영어 쓰기';
+  var h = [];
+  h.push('<div class="psheet' + (isKey ? ' key' : '') + (pMode === 'ke' ? ' ke' : '') + '">');
+  h.push('<div class="phead"><div>');
+  h.push('<img class="plogo" src="' + LOGO_SRC + '" alt="씨유에탑 영어">');
+  h.push('<div class="ptitle">영어단어 테스트 <b>' + esc(r.label) + '</b>' + (isKey ? '<i>정답지</i>' : '') + '</div>');
+  h.push('<div class="psub">Day ' + r.day + ' · ' + r.sub + '번 · ' + modeLabel + ' · ' + (pOrder === 'rand' ? '랜덤 순서' : '번호순') + ' · 코드 <b>' + pCode() + '</b>' + (pages > 1 ? ' · ' + page + '/' + pages + '장' : '') + '</div>');
+  h.push('</div>');
+  if (isKey) h.push('<div class="pinfo keynote">채점 후 틀린 단어는<br>단어장 번호(#)로 다시 외우기!</div>');
+  else h.push('<div class="pinfo">이름 <span></span><br>날짜 <span></span><br>점수 <span class="sc"></span> / ' + chunk.length + '</div>');
+  h.push('</div>');
+  var half = Math.ceil(chunk.length / 2);
+  h.push('<div class="pcols">');
+  for (var c = 0; c < 2; c++) {
+    h.push('<table>');
+    for (var i = c * half; i < Math.min(chunk.length, (c + 1) * half); i++) {
+      var w = chunk[i];
+      var qv = pMode === 'ew' ? w.word : w.meaning;
+      var av = pMode === 'ew' ? w.meaning : w.word;
+      h.push('<tr><td class="qn">' + (startNo + i) + '</td><td class="qw">' + esc(qv) + ((pShowNo || isKey) ? '<span class="on">#' + w.no + '</span>' : '') + '</td><td class="qa">' + (isKey ? esc(av) : '') + '</td></tr>');
+    }
+    h.push('</table>');
+  }
+  h.push('</div>');
+  h.push('<div class="pfoot"><span>씨유에탑 영어단어장 ' + SERIES + '</span><span>' + (isKey ? '정답지' : '정답 확인: 앱 🖨️시험지 탭 → 코드 ' + pCode() + ' 입력') + '</span></div>');
+  h.push('</div>');
+  return h.join('');
+}
+function pPrint(kind) {
+  var items = pItems();
+  var chunks = [];
+  for (var i = 0; i < items.length; i += 50) chunks.push(items.slice(i, i + 50));
+  var h = [];
+  if (kind.indexOf('q') >= 0) for (var a = 0; a < chunks.length; a++) h.push(pSheetHTML(chunks[a], a * 50 + 1, false, a + 1, chunks.length));
+  if (kind.indexOf('a') >= 0) for (var b = 0; b < chunks.length; b++) h.push(pSheetHTML(chunks[b], b * 50 + 1, true, b + 1, chunks.length));
+  document.getElementById('printArea').innerHTML = h.join('');
+  setTimeout(function() { window.print(); }, 300);
+}
+
+/* ---------- tabs ---------- */
+var TABS = ['w','fc','t','p'];
+function showTab(id) {
+  for (var i = 0; i < TABS.length; i++) {
+    var t = TABS[i];
+    document.getElementById('pane-' + t).classList.toggle('on', t === id);
+    document.getElementById('tb-' + t).classList.toggle('on', t === id);
+  }
+  if (id === 'w')  { renderList(); }
+  if (id === 'fc') { fcInit(); }
+  if (id === 't')  { tSetup(); }
+  if (id === 'p')  { if (!document.getElementById('prbar')) pSetup(); else pRender(); }
+}
+
+document.getElementById('hsub').textContent = SERIES + ' · ' + rawWords.length + '단어 · 하루 100개';
+renderList();
+</script>
+</body>
+</html>
