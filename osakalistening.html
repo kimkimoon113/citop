@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d8402b">
+<title>오사카 회화 듣기</title>
+<style>
+/* VOICE: 이어폰 끼고 반복해서 듣는 회화 테이프
+   IDEA: 카세트 플레이어처럼 아래 고정 조작부 + 위에 문장 목록
+   PICTURE: 지금 읽는 문장이 주홍 띠로 밝아지는 목록
+   COLOUR/TYPE: 흰 바탕, 먹색, 도리이 주홍. 시스템 한글·일본어 글꼴
+   LAYOUT: 한 열, 위 날짜 탭, 아래 조작부 고정 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#131416);--ink:light-dark(#1b1c1e,#ecebe7);--mute:light-dark(#6a6b6e,#9c9da1);--line:light-dark(#e3e1dc,#2b2d31);--acc:#d8402b;--accT:light-dark(#c2361f,#ff7a63);--soft:light-dark(#fbe9e5,#3a1f1a);--panel:light-dark(#fff,#1b1d20)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.jp{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+header{padding:calc(16px + env(safe-area-inset-top)) 16px 6px;max-width:720px;margin:0 auto}
+h1{margin:0;font-size:26px;line-height:1.15}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;scrollbar-width:none}
+nav .in::-webkit-scrollbar{display:none}
+nav button{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:6px 12px;min-height:44px;line-height:1.15;cursor:pointer;text-align:left}
+nav button b{display:block;font-size:15px}nav button small{font-size:12px;color:var(--mute)}
+nav button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+nav button[aria-pressed=true] small{color:#ffe3dd}
+main{max-width:720px;margin:0 auto;padding:0 16px}
+h2{font-size:15px;color:var(--accT);margin:20px 0 4px}
+.ph{width:100%;display:block;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:12px 10px;cursor:pointer;border-radius:0;position:relative}
+.ph .ko{font-size:16px;font-weight:600}
+.ph .pr{font-size:17px;font-weight:600;color:var(--accT)}
+.ph .ja{font-size:18px;color:var(--ink);opacity:.85}
+.ph.cur{background:var(--soft);border-radius:12px;border-top-color:transparent}
+.ph.loop::after{content:"반복 중";position:absolute;top:10px;right:10px;font-size:12px;font-weight:700;background:var(--acc);color:#fff;border-radius:6px;padding:1px 6px}
+.ph.cur .ko::before{content:"▶ ";color:var(--acc)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--panel);border-top:1px solid var(--line);padding:10px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.bar .in{max-width:720px;margin:0 auto}
+.now{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:21px}
+.ctl{display:flex;gap:8px;margin:8px 0}
+.ctl button{flex:1;min-height:52px;border:1px solid var(--line);background:var(--bg);border-radius:14px;font-size:16px;font-weight:700;cursor:pointer}
+.ctl #play{flex:2;background:var(--acc);border-color:var(--acc);color:#fff;font-size:18px}
+.opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:2px}
+.opt select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;font-size:15px}
+.warn{display:none;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+.warn.on{display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>오사카 회화 듣기</h1>
+  <p>재생하면 <b>한국어 뜻 → 일본어</b> 순서로 처음부터 이어서 읽어요. 문장을 누르면 그 문장만 반복해요.</p>
+  <div class="warn" id="warn"></div>
+</header>
+<nav><div class="in" id="tabs"></div></nav>
+<main id="list"></main>
+<div class="bar"><div class="in">
+  <div class="now" id="now">재생 버튼을 누르세요</div>
+  <div class="ctl">
+    <button type="button" id="prev" aria-label="이전 문장">◀︎ 이전</button>
+    <button type="button" id="play">▶︎ 재생</button>
+    <button type="button" id="next" aria-label="다음 문장">다음 ▶︎</button>
+  </div>
+  <div class="opt">
+    <label>일본어 반복<select id="rep"><option value="1">1번</option><option value="2" selected>2번</option><option value="3">3번</option></select></label>
+    <label>속도<select id="rate"><option value="0.7">느리게</option><option value="0.85" selected>보통</option><option value="1">빠르게</option></select></label>
+    <label>문장 사이 쉼<select id="gap"><option value="600">짧게</option><option value="1200" selected>보통</option><option value="2500">길게</option></select></label>
+  </div>
+</div></div>
+
+<script>
+{
+const D=[
+{id:'day1',tab:'12/26 토',t:'DAY 1 · 도착',s:'공항, 난카이, 호텔, 도톤보리',sc:[
+ {tm:'15:30',h:'간사이공항 · ICOCA 사기',n:'JR 매표소(みどりの窓口)에서',p:[
+  ['ICOCA 2장 주세요.','イコカを2枚ください。','이코카오 니마이 쿠다사이'],
+  ['각각 2,000엔 충전해 주세요.','それぞれ2000円チャージしてください。','소레조레 니센엔 차지시테 쿠다사이'],
+  ['현금으로 낼게요.','現金で払います。','겐킨데 하라이마스']]},
+ {tm:'16:30',h:'공항 리무진버스',n:'제1터미널 1층 10번 승강장 · DOTON PLAZA 大阪에서 내려요',p:[
+  ['10번 버스 승강장은 어디예요?','10番乗り場はどこですか。','쥬반 노리바와 도코데스카'],
+  ['이 버스 DOTON PLAZA 오사카에 가요?','このバスはDOTON PLAZA大阪に行きますか。','코노 바스와 도톤 프라자 오사카니 이키마스카'],
+  ['다음 버스는 몇 시예요?','次のバスは何時ですか。','츠기노 바스와 난지데스카'],
+  ['ICOCA로 낼 수 있어요?','イコカで払えますか。','이코카데 하라에마스카'],
+  ['짐 부탁드려요. (짐칸에 실을 때)','荷物をお願いします。','니모츠오 오네가이시마스'],
+  ['DOTON PLAZA에서 내려요.','DOTON PLAZAで降ります。','도톤 프라자데 오리마스']]},
+ {tm:'17:30',h:'호텔 체크인',p:[
+  ['체크인 부탁해요. 예약했어요.','チェックインをお願いします。予約しています。','첵쿠인오 오네가이시마스. 요야쿠시테이마스'],
+  ['예약번호는 이거예요.','予約番号はこちらです。','요야쿠방고와 코치라데스'],
+  ['와이파이 비밀번호가 뭐예요?','Wi-Fiのパスワードは何ですか。','와이파이노 파스와도와 난데스카'],
+  ['조식은 몇 시부터예요?','朝食は何時からですか。','쵸쇼쿠와 난지카라데스카'],
+  ['체크아웃은 11시죠?','チェックアウトは11時ですよね。','첵쿠아우토와 쥬이치지데스요네']]},
+ {tm:'18:30',h:'도톤보리 · 식당',p:[
+  ['두 명이에요.','二人です。','후타리데스'],
+  ['얼마나 기다려요?','どのくらい待ちますか。','도노쿠라이 마치마스카'],
+  ['한국어 메뉴 있어요?','韓国語のメニューはありますか。','캉코쿠고노 메뉴와 아리마스카'],
+  ['이거 주세요. (메뉴를 가리키며)','これをください。','코레오 쿠다사이'],
+  ['이거 하나 더 주세요.','これをもう一つください。','코레오 모 히토츠 쿠다사이'],
+  ['물 주세요.','お水をください。','오미즈오 쿠다사이'],
+  ['계산해 주세요.','お会計お願いします。','오카이케 오네가이시마스'],
+  ['카드 돼요?','カードは使えますか。','카도와 츠카에마스카']]},
+ {tm:'20:00',h:'돈보리 리버크루즈',n:'저녁 먹기 전에 승선권을 먼저 받아 두세요',p:[
+  ['8시 배로 2장 주세요.','20時の便を2枚お願いします。','니쥬지노 빈오 니마이 오네가이시마스'],
+  ['타는 곳은 어디예요?','乗り場はどこですか。','노리바와 도코데스카'],
+  ['오늘 운항해요?','今日は運航していますか。','쿄와 운코시테이마스카']]}]},
+{id:'day2',tab:'12/27 일',t:'DAY 2 · 오사카성 · 우메다',s:'지하철, 입장권, 카페, 전망대',sc:[
+ {tm:'10:00',h:'지하철 · 오사카성',p:[
+  ['이 열차 모리노미야에 가요?','この電車は森ノ宮に行きますか。','코노 덴샤와 모리노미야니 이키마스카'],
+  ['오사카성은 어느 출구예요?','大阪城は何番出口ですか。','오사카조와 난반 데구치데스카'],
+  ['어른 2장 주세요.','大人2枚お願いします。','오토나 니마이 오네가이시마스'],
+  ['천수각 입구는 어디예요?','天守閣の入口はどこですか。','텐슈카쿠노 이리구치와 도코데스카'],
+  ['사진 좀 찍어 주실래요?','写真を撮っていただけますか。','샤신오 톳테 이타다케마스카'],
+  ['여기를 누르면 돼요.','ここを押してください。','코코오 오시테 쿠다사이']]},
+ {tm:'13:00',h:'기타하마 강변 카페',p:[
+  ['테라스 자리 비어 있어요?','テラス席は空いていますか。','테라스세키와 아이테이마스카'],
+  ['따뜻한 커피 두 잔 주세요.','ホットコーヒーを二つください。','홋토 코히오 후타츠 쿠다사이'],
+  ['추천 메뉴가 뭐예요?','おすすめは何ですか。','오스스메와 난데스카'],
+  ['여기서 먹을게요.','店内で食べます。','텐나이데 타베마스'],
+  ['포장해 주세요.','持ち帰りでお願いします。','모치카에리데 오네가이시마스']]},
+ {tm:'16:30',h:'우메다 스카이빌딩',p:[
+  ['공중정원 표는 어디서 사요?','空中庭園のチケットはどこで買えますか。','쿠추테이엔노 치켓토와 도코데 카에마스카'],
+  ['엘리베이터는 어디예요?','エレベーターはどこですか。','에레베타와 도코데스카'],
+  ['해 지는 시간은 몇 시쯤이에요?','日の入りは何時ごろですか。','히노이리와 난지고로데스카']]},
+ {tm:'19:00',h:'우메다 저녁 · ICOCA 충전',p:[
+  ['식당가는 몇 층이에요?','レストラン街は何階ですか。','레스토랑가이와 낭가이데스카'],
+  ['ICOCA 2,000엔 충전 부탁해요. (편의점)','イコカに2000円チャージお願いします。','이코카니 니센엔 차지 오네가이시마스'],
+  ['미도스지선 승강장은 어디예요?','御堂筋線のホームはどこですか。','미도스지센노 호무와 도코데스카']]}]},
+{id:'day3',tab:'12/28 월',t:'DAY 3 · 교토',s:'게이한선, 택시, 절, 기념품, 저녁',sc:[
+ {tm:'09:30',h:'기타하마 · 게이한선',p:[
+  ['후시미이나리에 가려면 어느 열차를 타요?','伏見稲荷に行くにはどの電車に乗ればいいですか。','후시미이나리니 이쿠니와 도노 덴샤니 노레바 이이데스카'],
+  ['이 열차 후시미이나리에 서요?','この電車は伏見稲荷に止まりますか。','코노 덴샤와 후시미이나리니 토마리마스카'],
+  ['어디서 갈아타요?','どこで乗り換えますか。','도코데 노리카에마스카']]},
+ {tm:'10:30',h:'후시미 이나리 신사',p:[
+  ['화장실은 어디예요?','トイレはどこですか。','토이레와 도코데스카'],
+  ['정상까지 얼마나 걸려요?','山頂までどのくらいかかりますか。','산초마데 도노쿠라이 카카리마스카'],
+  ['부적 하나 주세요.','お守りを一つください。','오마모리오 히토츠 쿠다사이']]},
+ {tm:'12:30',h:'택시 · 기요미즈데라',p:[
+  ['기요미즈데라까지 가 주세요.','清水寺までお願いします。','키요미즈데라마데 오네가이시마스'],
+  ['여기서 세워 주세요.','ここで止めてください。','코코데 토메테 쿠다사이'],
+  ['카드로 낼 수 있어요?','カードで払えますか。','카도데 하라에마스카'],
+  ['입장권 2장 주세요.','拝観券を2枚ください。','하이칸켄오 니마이 쿠다사이']]},
+ {tm:'14:00',h:'산넨자카 · 점심과 디저트',p:[
+  ['말차 파르페 하나 주세요.','抹茶パフェを一つください。','맛차 파훼오 히토츠 쿠다사이'],
+  ['시식해도 돼요?','試食してもいいですか。','시쇼쿠시테모 이이데스카'],
+  ['이거 얼마예요?','これはいくらですか。','코레와 이쿠라데스카'],
+  ['선물용으로 포장해 주세요.','プレゼント用に包んでください。','푸레젠토요니 츠츤데 쿠다사이']]},
+ {tm:'16:00',h:'기온 하나미코지',p:[
+  ['여기서 사진 찍어도 돼요?','ここで写真を撮ってもいいですか。','코코데 샤신오 톳테모 이이데스카'],
+  ['기온시조역은 어느 쪽이에요?','祇園四条駅はどちらですか。','기온시조에키와 도치라데스카']]},
+ {tm:'18:00',h:'폰토초 저녁 · 귀가',p:[
+  ['예약 안 했는데 들어갈 수 있어요?','予約していませんが、入れますか。','요야쿠시테이마셍가, 하이레마스카'],
+  ['코스 말고 단품도 돼요?','コースではなく単品でも頼めますか。','코스데와 나쿠 탐핀데모 타노메마스카'],
+  ['요도야바시 방향 승강장은 어디예요?','淀屋橋方面のホームはどこですか。','요도야바시 호멘노 호무와 도코데스카']]}]},
+{id:'day4',tab:'12/29 화',t:'DAY 4 · 시장 · 쇼핑',s:'구로몬, 카페, 면세 쇼핑, 쿠시카츠',sc:[
+ {tm:'10:00',h:'구로몬 시장',p:[
+  ['이거 얼마예요?','これはいくらですか。','코레와 이쿠라데스카'],
+  ['여기서 먹을 수 있어요?','ここで食べられますか。','코코데 타베라레마스카'],
+  ['구워 주실 수 있어요?','焼いてもらえますか。','야이테 모라에마스카'],
+  ['1인분만 주세요.','一人前だけください。','이치닌마에다케 쿠다사이'],
+  ['반으로 잘라 주세요.','半分に切ってください。','함분니 킷테 쿠다사이']]},
+ {tm:'13:00',h:'나카자키초 카페',p:[
+  ['두 명인데 자리 있어요?','二人ですが、空いていますか。','후타리데스가, 아이테이마스카'],
+  ['인기 메뉴가 뭐예요?','人気メニューは何ですか。','닌키 메뉴와 난데스카']]},
+ {tm:'15:30',h:'신사이바시·난바 · 면세 쇼핑',n:'한 매장에서 하루 세전 5,000엔 이상 사야 환급돼요',p:[
+  ['면세 대상이에요?','免税の対象ですか。','멘제노 타이쇼데스카'],
+  ['여권 여기 있어요.','パスポートです。','파스포토데스'],
+  ['다른 사이즈 있어요?','他のサイズはありますか。','호카노 사이즈와 아리마스카'],
+  ['입어 봐도 돼요?','試着してもいいですか。','시차쿠시테모 이이데스카'],
+  ['다른 색 있어요?','他の色はありますか。','호카노 이로와 아리마스카'],
+  ['봉투는 필요 없어요.','袋はいりません。','후쿠로와 이리마셍'],
+  ['봉투 주세요.','袋をください。','후쿠로오 쿠다사이'],
+  ['영수증 주세요.','レシートをください。','레시토오 쿠다사이']]},
+ {tm:'18:30',h:'신세카이 쿠시카츠',n:'소스는 한 번만 찍기(二度づけ禁止)가 규칙이에요',p:[
+  ['모둠 세트 두 개 주세요.','盛り合わせを二つください。','모리아와세오 후타츠 쿠다사이'],
+  ['생맥주 두 잔 주세요.','生ビールを二つください。','나마비루오 후타츠 쿠다사이'],
+  ['양배추 더 주세요.','キャベツのおかわりをください。','캬베츠노 오카와리오 쿠다사이'],
+  ['맛있어요!','おいしいです!','오이시이데스']]}]},
+{id:'day5',tab:'12/30 수',t:'DAY 5 · 출국',s:'체크아웃, 난카이, ICOCA 반납, 세금환급',sc:[
+ {tm:'10:45',h:'체크아웃',p:[
+  ['체크아웃 부탁해요.','チェックアウトお願いします。','첵쿠아우토 오네가이시마스'],
+  ['짐을 잠깐 맡아 주실 수 있어요?','荷物を少し預かってもらえますか。','니모츠오 스코시 아즈캇테 모라에마스카']]},
+ {tm:'11:10',h:'공항 리무진버스',n:'DOTON PLAZA 大阪에서 공항행을 타요',p:[
+  ['간사이공항 가는 버스는 여기서 타요?','関西空港行きのバスはここから乗りますか。','칸사이쿠코유키노 바스와 코코카라 노리마스카'],
+  ['이 버스 제1터미널에 서요?','このバスは第1ターミナルに止まりますか。','코노 바스와 다이이치 타미나루니 토마리마스카'],
+  ['짐 부탁드려요.','荷物をお願いします。','니모츠오 오네가이시마스']]},
+ {tm:'12:10',h:'공항 · ICOCA 반납',p:[
+  ['ICOCA를 환불하고 싶어요.','イコカを払い戻ししたいです。','이코카오 하라이모도시 시타이데스'],
+  ['잔액은 이걸로 다 쓸게요. (가게에서)','残高を全部使います。','잔다카오 젠부 츠카이마스']]},
+ {tm:'13:30',h:'세금환급 · 체크인',p:[
+  ['면세 수속은 어디서 해요?','免税手続きはどこですか。','멘제 테츠즈키와 도코데스카'],
+  ['○○항공 카운터는 어디예요?','○○航空のカウンターはどこですか。','○○코쿠노 카운타와 도코데스카'],
+  ['창가 자리로 주세요.','窓側の席をお願いします。','마도가와노 세키오 오네가이시마스'],
+  ['통로 쪽 자리로 주세요.','通路側の席をお願いします。','츠로가와노 세키오 오네가이시마스'],
+  ['이거 기내에 가지고 타도 돼요?','これは機内に持ち込めますか。','코레와 키나이니 모치코메마스카']]}]},
+{id:'common',tab:'급할 때',t:'기본 · 긴급',s:'어디서든 쓰는 말과 도움 요청',sc:[
+ {h:'기본',p:[
+  ['저기요. / 실례합니다.','すみません。','스미마셍'],
+  ['감사합니다.','ありがとうございます。','아리가토 고자이마스'],
+  ['괜찮아요. / 됐어요.','大丈夫です。','다이죠부데스'],
+  ['일본어를 못해요.','日本語が話せません。','니홍고가 하나세마셍'],
+  ['천천히 말해 주세요.','ゆっくり話してください。','윳쿠리 하나시테 쿠다사이'],
+  ['여기에 써 주세요.','ここに書いてください。','코코니 카이테 쿠다사이'],
+  ['영어 할 줄 아세요?','英語は話せますか。','에이고와 하나세마스카']]},
+ {h:'길 찾기',p:[
+  ['길을 잃었어요.','道に迷いました。','미치니 마요이마시타'],
+  ['여기가 어디예요? (지도를 보여주며)','ここはどこですか。','코코와 도코데스카'],
+  ['이 호텔에 가고 싶어요.','このホテルに行きたいです。','코노 호테루니 이키타이데스'],
+  ['가장 가까운 역은 어디예요?','一番近い駅はどこですか。','이치반 치카이 에키와 도코데스카']]},
+ {h:'긴급',n:'경찰 110 · 구급차와 소방 119',p:[
+  ['도와주세요!','助けてください!','타스케테 쿠다사이'],
+  ['몸이 안 좋아요.','気分が悪いです。','키분가 와루이데스'],
+  ['구급차를 불러 주세요.','救急車を呼んでください。','큐큐샤오 욘데 쿠다사이'],
+  ['병원은 어디예요?','病院はどこですか。','뵤인와 도코데스카'],
+  ['약국은 어디예요?','薬局はどこですか。','약쿄쿠와 도코데스카'],
+  ['지갑을 잃어버렸어요.','財布をなくしました。','사이후오 나쿠시마시타'],
+  ['휴대폰을 두고 내렸어요.','電車に携帯を忘れました。','덴샤니 케이타이오 와스레마시타']]}]}];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const t=new Date(),today=`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
+const dates={'2026-12-26':'day1','2026-12-27':'day2','2026-12-28':'day3','2026-12-29':'day4','2026-12-30':'day5'};
+let day=dates[today]||'day1';
+D.unshift({id:'all',tab:'모든 날',t:'전체'});
+let items=[],idx=0,playing=false,loopOne=false,timer=null,token=0;
+
+$('tabs').innerHTML=D.map((d,i)=>`<button type="button" data-id="${d.id}"><b>${d.id==='all'?'전체':d.id==='common'?'기본':'DAY '+i}</b><small>${d.tab}</small></button>`).join('');
+
+function build(){
+  const src=day==='all'?D.slice(1):D.filter(d=>d.id===day);
+  items=[];let html='';
+  for(const d of src)for(const s of d.sc){
+    html+=`<h2>${day==='all'?esc(d.t.split(' · ')[0])+' · ':''}${s.tm?s.tm+' ':''}${esc(s.h)}</h2>`;
+    for(const p of s.p){const i=items.length;items.push(p);
+      html+=`<button class="ph" type="button" data-i="${i}"><div class="ko">${esc(p[0])}</div><div class="pr">${esc(p[2])}</div><div class="ja jp" lang="ja">${esc(p[1])}</div></button>`}
+  }
+  $('list').innerHTML=html;
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.id===day);
+}
+
+let jaV=null,koV=null;
+function voices(){try{const v=speechSynthesis.getVoices();jaV=v.find(x=>/^ja/i.test(x.lang))||null;koV=v.find(x=>/^ko/i.test(x.lang))||null;
+  const w=[];if(v.length&&!jaV)w.push('이 기기에 일본어 음성이 없어요. 설정에서 일본어 음성을 내려받으면 더 자연스러워요.');if(v.length&&!koV)w.push('한국어 음성이 없어 한국어 뜻이 어색하게 들릴 수 있어요.');
+  $('warn').textContent=w.join(' ');$('warn').classList.toggle('on',w.length>0)}catch(e){}}
+let ok=true;
+try{voices();speechSynthesis.onvoiceschanged=voices}catch(e){ok=false;$('warn').textContent='이 브라우저는 음성 읽기를 지원하지 않아요. 사파리나 크롬으로 열어 주세요.';$('warn').classList.add('on')}
+
+function speak(text,lang,my){return new Promise(res=>{
+  if(my!==token)return res(false);
+  try{const u=new SpeechSynthesisUtterance(text.replace(/[○]/g,'').replace(/\(.*?\)|（.*?）/g,''));u.lang=lang;u.rate=+$('rate').value;
+    const v=lang==='ja-JP'?jaV:koV;if(v)u.voice=v;
+    let done=false;const fin=()=>{if(!done){done=true;res(my===token)}};
+    u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);
+    setTimeout(fin,Math.max(6000,text.length*600));
+  }catch(e){res(false)}})}
+const wait=(ms,my)=>new Promise(r=>{timer=setTimeout(()=>r(my===token),ms)});
+
+function mark(){
+  document.querySelectorAll('.ph.cur,.ph.loop').forEach(e=>e.classList.remove('cur','loop'));
+  const el=document.querySelector(`.ph[data-i="${idx}"]`);
+  if(el){el.classList.add('cur');if(loopOne)el.classList.add('loop');el.scrollIntoView({block:'center',behavior:'smooth'})}
+  const p=items[idx];$('now').textContent=p?`${idx+1}/${items.length} · ${p[0]}`:'';
+}
+
+async function run(){
+  const my=++token;
+  while(playing&&my===token&&items.length){
+    mark();const p=items[idx];
+    if(!await speak(p[0],'ko-KR',my))return;
+    if(!await wait(400,my))return;
+    const n=+$('rep').value;
+    for(let k=0;k<n;k++){if(!await speak(p[1],'ja-JP',my))return;if(k<n-1&&!await wait(700,my))return}
+    if(!await wait(+$('gap').value,my))return;
+    if(!loopOne)idx=(idx+1)%items.length;
+  }
+}
+function stop(){playing=false;token++;clearTimeout(timer);try{speechSynthesis.cancel()}catch(e){}$('play').textContent='▶︎ 재생';releaseWake()}
+function start(){if(!ok)return;playing=true;try{speechSynthesis.cancel()}catch(e){}$('play').textContent='❚❚ 멈춤';keepAwake();run()}
+
+let wl=null;
+async function keepAwake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
+function releaseWake(){try{wl&&wl.release()}catch(e){}wl=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&playing)keepAwake()});
+
+$('play').addEventListener('click',()=>{if(playing)stop();else{loopOne=false;start()}});
+$('next').addEventListener('click',()=>{idx=(idx+1)%items.length;loopOne=false;if(playing)start();else mark()});
+$('prev').addEventListener('click',()=>{idx=(idx-1+items.length)%items.length;loopOne=false;if(playing)start();else mark()});
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('.ph');if(!b)return;const i=+b.dataset.i;
+  if(playing&&loopOne&&i===idx){loopOne=false;mark();return}
+  idx=i;loopOne=true;start();
+});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stop();day=b.dataset.id;idx=0;loopOne=false;build();mark();window.scrollTo(0,0)});
+build();mark();$('now').textContent='재생 버튼을 누르세요 · 문장을 누르면 그 문장만 반복';
+}
+</script>
+</body>
+</html>
