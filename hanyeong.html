@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- 구글 음성은 다른 사이트 주소(Referer)가 붙으면 거절될 수 있어 보내지 않습니다. -->
+<meta name="referrer" content="no-referrer" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#1a2a4a" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -55,6 +57,16 @@
   }
   .listen-big:active{transform:scale(.98)}
   .listen-big.speaking{background:linear-gradient(160deg,#24365e,#1a2a4a 70%);color:#fff}
+
+  .voice-row{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 10px}
+  .voice-row label{flex:1 1 110px;min-width:0;font-size:14.5px;font-weight:700;color:#4a5872}
+  .voice-row label.wide{flex:2 1 190px}
+  .voice-row select{
+    display:block;width:100%;min-height:50px;margin-top:5px;padding:8px 12px;
+    border:1.5px solid #d9cfae;border-radius:14px;background:#fffdf7;color:#1a2a4a;
+    font:inherit;font-size:17px;font-weight:700;
+  }
+  .voice-row select:focus-visible{outline:3px solid #b8860b;outline-offset:2px}
 
   /* ---- big talk buttons ---- */
   .talk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -188,7 +200,19 @@
   <button type="button" class="sound-test" id="btnSoundTest" aria-label="소리 테스트">
     🔊 소리 테스트 <span class="st-sub">누르면 바로 영어로 말해요</span>
   </button>
-  <p class="sound-note">소리가 안 나면 아이폰 옆면 무음 스위치가 꺼져 있는지, 볼륨이 올라가 있는지 확인해 주세요.</p>
+  <div class="voice-row">
+    <label class="wide">영어 목소리
+      <select id="voiceSelect"><option value="auto">자동 (추천)</option></select>
+    </label>
+    <label>말하는 속도
+      <select id="rateSelect">
+        <option value="0.75">천천히</option>
+        <option value="0.9" selected>보통</option>
+        <option value="1.05">빠르게</option>
+      </select>
+    </label>
+  </div>
+  <p class="sound-note">발음이 어색하면 목소리를 바꿔 보세요. 고르면 바로 들려 드려요.<br>소리가 안 나면 아이폰 옆면 무음 스위치가 꺼져 있는지, 볼륨이 올라가 있는지 확인해 주세요.</p>
 
   <div class="talk-grid">
     <button type="button" class="talk ko" id="btnKo" aria-label="한국어로 말하기">
@@ -294,6 +318,7 @@
   var btnReplay = $("btnReplay"), btnCopy = $("btnCopy"), replayLabel = $("replayLabel");
   var textInput = $("textInput"), btnTextTranslate = $("btnTextTranslate"), btnTextClear = $("btnTextClear");
   var btnSoundTest = $("btnSoundTest"), btnListenBig = $("btnListenBig");
+  var voiceSelect = $("voiceSelect"), rateSelect = $("rateSelect");
 
   var LANG = {
     ko: { recog:"ko-KR", tts:"ko", flag:"🇰🇷", name:"한국어" },
@@ -304,10 +329,14 @@
   var listeningDir = null;      // "ko" | "en" | null  (방향: 들을 언어)
   var finalTranscript = "";
   var gotResult = false;
+  var lastShown = "";           // 확정 결과가 안 오는 브라우저를 위한 마지막 인식 내용
+  var discardSpeech = false;    // 다른 버튼을 눌러 듣기를 취소한 경우
+  var translateSeq = 0;         // 늦게 도착한 이전 번역을 무시하기 위한 번호
+  var micEndedAt = 0;           // 마이크가 꺼진 시각 (첫소리 잘림 방지)
   var lastTranslation = "";     // 다시 듣기/복사용
   var lastTranslationLang = "en";
   var speakToken = 0;           // 재생 중단 토큰
-  var audioCtx = null;          // 오디오 잠금 해제용
+  var silentUrl = null;         // 오디오 잠금 해제용 무음
   var ttsAudio = null;          // 재사용하는 단일 오디오 요소 (제스처에서 미리 활성화)
   var audioPrimed = false;      // 오디오 요소 활성화 완료 여부
   var audioPriming = false;
@@ -387,7 +416,9 @@
       var out = data && data.responseData && data.responseData.translatedText;
       if (!out) throw new Error("empty");
       out = decodeEntities(String(out)).trim();
-      if (!out || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID|NO QUERY SPECIFIED/i.test(out)) throw new Error("quota");
+      /* "invalid"가 들어간 정상 번역까지 오류로 보지 않도록 안내 문구만 걸러냅니다. */
+      if (!out || (data.responseStatus && Number(data.responseStatus) !== 200) ||
+          /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID (SOURCE|TARGET|LANGUAGE)|NO QUERY SPECIFIED/i.test(out)) throw new Error("quota");
       return out;
     });
   }
@@ -413,67 +444,142 @@
   }
 
   /* ---------- 음성 재생: 기기 음성(speechSynthesis) 먼저, 없을 때/오류일 때만 Google TTS ---------- */
-  /* 긴 문장을 한 번에 읽으면 중간에 잘리므로, 문장 부호(.!? 및 쉼표) 단위로 나누고
-     긴 조각은 max자 이하로 다시 나눠 순서대로 큐 재생한다.
-     숫자 안의 마침표·쉼표(3.5, 1,000)는 문장 부호로 보지 않는다. */
+  /* 문장 단위로 나눠 읽습니다. 쉼표마다 끊으면 억양이 부자연스러우므로,
+     쉼표는 한 문장이 max자를 넘을 때만 씁니다.
+     Mr. / p.m. / U.S. 같은 약어와 3.5 같은 숫자에서는 끊지 않습니다. */
+  var ABBR = /(?:^|[\s(“"'])(?:mr|mrs|ms|dr|st|no|vs|etc|jr|sr|prof|ave|blvd|rd|dept|approx|(?:[a-z]\.)+[a-z]|[a-z])\.$/i;
+
   function splitForSpeech(text, max){
-    var protectedText = String(text || "").replace(/\s+/g, " ").trim()
-      .replace(/(\d)\.(\d)/g, "$1\u0001$2")
-      .replace(/(\d),(\d)/g, "$1\u0002$2");
-    if (!protectedText) return [];
-    var pieces = protectedText.match(/[^.!?,]+(?:[.!?,]+["'”’)\]]*)?/g) || [protectedText];
-    var chunks = [];
-    pieces.forEach(function(piece){
-      var restored = piece.replace(/\u0001/g, ".").replace(/\u0002/g, ",").trim();
-      if (!/[A-Za-z0-9\uAC00-\uD7A3]/.test(restored)) return;
-      while (restored.length > max){
-        var window_ = restored.slice(0, max + 1);
-        var cut = window_.lastIndexOf(" ");
-        if (cut <= 0) cut = max;
-        chunks.push(restored.slice(0, cut).trim());
-        restored = restored.slice(cut).trim();
+    var words = String(text || "").trim().split(/\s+/);
+    var sentences = [], cur = "";
+    words.forEach(function(w){
+      if (!w) return;
+      cur += (cur ? " " : "") + w;
+      var bare = cur.replace(/["'”’)\]]+$/, "");
+      if (/[!?…]$/.test(bare) || (/\.$/.test(bare) && !ABBR.test(bare))){
+        sentences.push(cur); cur = "";
       }
-      if (restored) chunks.push(restored);
     });
-    return chunks.filter(Boolean);
+    if (cur) sentences.push(cur);
+
+    var chunks = [];
+    sentences.forEach(function(rest){
+      while (rest.length > max){
+        var head = rest.slice(0, max + 1);
+        var cutAt = Math.max(head.lastIndexOf(", "), head.lastIndexOf("; "), head.lastIndexOf(": ")) + 1;
+        if (cutAt < max * 0.3) cutAt = head.lastIndexOf(" ");
+        if (cutAt <= 0) cutAt = max;
+        chunks.push(rest.slice(0, cutAt).trim());
+        rest = rest.slice(cutAt).trim();
+      }
+      if (rest) chunks.push(rest);
+    });
+    return chunks.filter(function(c){ return /[A-Za-z0-9\uAC00-\uD7A3]/.test(c); });
+  }
+
+  /* ---------- 목소리 고르기 ----------
+     목록의 첫 영어 음성을 그냥 쓰면 아이폰·맥의 장난감 음성(Albert, Bad News 등)이
+     잡힐 수 있어, 점수를 매겨 자연스러운 음성을 고릅니다. */
+  function voiceLang(v){ return (v.lang || "").toLowerCase().replace("_", "-"); }
+
+  function isRobotVoice(v){
+    return /eloquence|speech\.synthesis\.voice/i.test(v.voiceURI || "") ||
+      /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|princess|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i.test(v.name || "");
+  }
+
+  function voiceScore(v){
+    var id = (v.name || "") + " " + (v.voiceURI || "");
+    var score = voiceLang(v) === "en-us" ? 100 : 0;
+    if (isRobotVoice(v)) return score - 500;
+    if (/premium|프리미엄/i.test(id)) score += 60;
+    else if (/enhanced|고품질|향상/i.test(id)) score += 50;
+    if (/natural|neural/i.test(id)) score += 50;
+    if (/google/i.test(id)) score += 30;
+    if (/samantha|\bava\b|allison|\bzoe\b|\bevan\b|nathan|\balex\b|aria|jenny/i.test(id)) score += 20;
+    if (v.default) score += 1;
+    return score;
+  }
+
+  function voicesFor(lang){
+    return cachedVoices.filter(function(v){
+      var l = voiceLang(v);
+      return l === lang || l.indexOf(lang + "-") === 0;
+    }).sort(function(a, b){ return voiceScore(b) - voiceScore(a); });
+  }
+
+  function pickVoice(lang){
+    var list = voicesFor(lang);
+    if (lang === "en"){
+      for (var i = 0; i < list.length; i++){
+        if (list[i].voiceURI === voicePref) return list[i];
+      }
+    }
+    return list[0] || null;
+  }
+
+  function loadPref(key, fallback){
+    try { return localStorage.getItem(key) || fallback; } catch(e){ return fallback; }
+  }
+  function savePref(key, value){
+    try { localStorage.setItem(key, value); } catch(e){}
+  }
+  var voicePref = loadPref("hanyeong-voice", "auto");   // "auto" | "google" | voiceURI
+  rateSelect.value = loadPref("hanyeong-rate", "0.9");
+  if (!rateSelect.value) rateSelect.value = "0.9";
+  function speechRate(){ return parseFloat(rateSelect.value) || 0.9; }
+
+  var REGION = { "en-us":"미국", "en-gb":"영국", "en-au":"호주", "en-in":"인도", "en-ie":"아일랜드", "en-za":"남아공", "en-ca":"캐나다", "en-nz":"뉴질랜드" };
+  function fillVoiceSelect(){
+    voiceSelect.innerHTML = "";
+    function add(value, label){
+      var o = document.createElement("option");
+      o.value = value; o.textContent = label;
+      voiceSelect.appendChild(o);
+    }
+    add("auto", "자동 (추천)");
+    add("google", "구글 음성 (인터넷)");
+    voicesFor("en").forEach(function(v){
+      if (isRobotVoice(v)) return;
+      var region = REGION[voiceLang(v)];
+      add(v.voiceURI, v.name + (region ? " · " + region : ""));
+    });
+    voiceSelect.value = voicePref;
+    if (voiceSelect.selectedIndex < 0) voiceSelect.value = "auto";
+  }
+
+  /* 아이폰: 마이크를 쓴 뒤 소리가 작게 나오는 것을 줄이려고 재생용으로 바꿉니다. */
+  function setAudioSession(type){
+    try { if (navigator.audioSession) navigator.audioSession.type = type; } catch(e){}
+  }
+
+  /* 무음 WAV를 코드로 만들어 잠금 해제 재생에 씁니다. */
+  function makeSilentUrl(){
+    if (silentUrl) return silentUrl;
+    var rate = 8000, bytes = 800;
+    var view = new DataView(new ArrayBuffer(44 + bytes));
+    function str(at, t){ for (var i = 0; i < t.length; i++) view.setUint8(at + i, t.charCodeAt(i)); }
+    str(0, "RIFF"); view.setUint32(4, 36 + bytes, true); str(8, "WAVEfmt ");
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    str(36, "data"); view.setUint32(40, bytes, true);
+    silentUrl = URL.createObjectURL(new Blob([view.buffer], { type: "audio/wav" }));
+    return silentUrl;
   }
 
   /* 버튼을 누르는 순간(사용자 제스처 안) 오디오를 미리 잠금 해제.
      음성 인식·번역이 끝난 뒤 비동기로 재생해도 브라우저 자동재생 정책에 막히지 않게 함 */
   function unlockAudio(){
     try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC){
-        if (!audioCtx) audioCtx = new AC();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        var buffer = audioCtx.createBuffer(1, 1, 22050);
-        var src = audioCtx.createBufferSource();
-        src.buffer = buffer;
-        var gain = audioCtx.createGain();
-        gain.gain.value = 0;
-        src.connect(gain);
-        gain.connect(audioCtx.destination);
-        src.start(0);
-      }
-    } catch(e){}
-    try {
       if (!ttsAudio){
         ttsAudio = new Audio();
         ttsAudio.preload = "auto";
         ttsAudio.setAttribute("playsinline", "");
       }
-      /* 무음 스트림을 제스처 안에서 한 번 재생해 두면, 같은 요소로 나중에 소리를 낼 수 있음 */
-      if (!audioPrimed && !audioPriming && !ttsActive && !speakingNow && audioCtx && audioCtx.createMediaStreamDestination){
+      /* 무음을 제스처 안에서 한 번 재생해 두면, 같은 요소로 나중에 소리를 낼 수 있음 */
+      if (!audioPrimed && !audioPriming && !ttsActive && !speakingNow){
         audioPriming = true;
-        var dest = audioCtx.createMediaStreamDestination();
-        var osc = audioCtx.createOscillator();
-        var g2 = audioCtx.createGain();
-        g2.gain.value = 0;
-        osc.connect(g2);
-        g2.connect(dest);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.05);
-        ttsAudio.srcObject = dest.stream;
+        ttsAudio.src = makeSilentUrl();
         var p = ttsAudio.play();
         if (p && p.then){
           p.then(function(){ audioPrimed = true; audioPriming = false; },
@@ -527,7 +633,7 @@
   }
 
   /* 1차 재생 경로: 기기 speechSynthesis (en-US 음성 선택).
-     조각 하나(60자 이하)만 읽고, 끝나면 다음 조각으로 넘어간다.
+     조각 하나(한 문장)만 읽고, 끝나면 다음 조각으로 넘어간다.
      청크마다 cancel()을 부르면 다음 발화까지 취소돼 잘릴 수 있어 부르지 않는다. */
   function speakWithDevice(text, lang, token){
     if (!("speechSynthesis" in window)) return Promise.resolve(false);
@@ -539,17 +645,11 @@
         var u = new SpeechSynthesisUtterance(text);
         u.lang = lang === "en" ? "en-US" : "ko-KR";
         u.volume = 1;
-        u.rate = 0.95;
-        var prefix = lang === "en" ? "en" : "ko";
-        var chosen = null;
-        for (var i = 0; i < voices.length; i++){
-          var vlang = voices[i].lang ? voices[i].lang.toLowerCase().replace("_", "-") : "";
-          if (vlang.indexOf(prefix) === 0){
-            if (!chosen) chosen = voices[i];
-            if (vlang === u.lang.toLowerCase()){ chosen = voices[i]; break; }
-          }
-        }
-        if (chosen) u.voice = chosen;
+        u.rate = speechRate();
+        var chosen = pickVoice(lang);
+        /* 영어 음성이 없는 기기가 한국어 목소리로 읽지 않게 구글 음성으로 넘깁니다. */
+        if (!chosen && voices.length){ resolve(false); return; }
+        if (chosen){ u.voice = chosen; u.lang = chosen.lang.replace("_", "-"); }
         /* utterance 참조를 큐가 끝날 때까지 유지 — 참조가 사라지면 일부 브라우저가 중간에 끊음 */
         utteranceRefs.push(u);
         var done = false, started = false;
@@ -559,7 +659,7 @@
         var finish = function(ok){
           if (done) return;
           done = true;
-          synthActive = false;
+          if (token === speakToken) synthActive = false;
           if (startTimer) clearTimeout(startTimer);
           if (maxTimer) clearTimeout(maxTimer);
           if (watchdog) clearInterval(watchdog);
@@ -576,11 +676,14 @@
         try { synth.speak(u); } catch(e){ finish(false); return; }
         try { synth.resume(); } catch(e){}
         startTimer = setTimeout(function(){
-          if (!started && !synth.speaking && !synth.pending) finish(false);
-        }, 3000);
+          /* 대기열에 걸린 채 시작을 못 하면 취소하고 다른 음성으로 넘어갑니다. */
+          if (!started && token === speakToken){
+            finish(false);
+            try { synth.cancel(); } catch(e){}
+          }
+        }, 4000);
         /* onend가 오지 않는 브라우저에서도 다음 조각이 막히지 않게 감시 */
         watchdog = setInterval(function(){
-          if (synth.speaking) started = true;
           var minMs = Math.max(1200, text.length * 45);
           if (started && Date.now() - startedAt > minMs && !synth.speaking && !synth.pending){
             idleChecks++;
@@ -589,7 +692,7 @@
             idleChecks = 0;
           }
         }, 500);
-        maxTimer = setTimeout(function(){ finish(started || synth.speaking || synth.pending); },
+        maxTimer = setTimeout(function(){ finish(started); },
                                Math.max(10000, text.length * 300 + 5000));
       });
     });
@@ -627,6 +730,7 @@
       audio.muted = false;
       audio.volume = 1;
       audio.src = url;
+      audio.playbackRate = Math.min(1.1, speechRate() + 0.1);
       ttsActive = true;
       var p;
       try { p = audio.play(); } catch(e){ finish(false); return; }
@@ -664,9 +768,24 @@
     return cancelled;
   }
 
-  /* 번역 음성 재생: 기기 음성(en-US/ko-KR)을 1차로 사용하고,
-     speechSynthesis가 없거나 오류일 때만 Google TTS 오디오로 폴백.
-     반환값: true=소리 남, false=둘 다 실패, null=사용자가 멈춤/다른 재생으로 교체됨 */
+  /* chunks[from]부터 읽고, 실패한 조각 번호를 돌려줍니다. 다 읽으면 -1. */
+  function playChunks(engine, chunks, from, lang, token){
+    var failedAt = -1;
+    var chain = Promise.resolve();
+    chunks.slice(from).forEach(function(chunk, k){
+      chain = chain.then(function(){
+        if (token !== speakToken || failedAt >= 0) return;
+        return engine(chunk, lang, token).then(function(ok){
+          if (!ok && token === speakToken) failedAt = from + k;
+        });
+      });
+    });
+    return chain.then(function(){ return failedAt; });
+  }
+
+  /* 번역 음성 재생: 고른 음성(기본은 기기 음성)을 먼저 쓰고,
+     실패하면 그 조각부터 다른 쪽 음성으로 이어서 읽음.
+     반환값: true=끝까지 재생, false=둘 다 실패, null=사용자가 멈춤/다른 재생으로 교체됨 */
   function speak(text, lang){
     if (!text) return Promise.resolve(false);
     var cancelled = stopSpeaking();
@@ -685,39 +804,25 @@
         try { window.speechSynthesis.resume(); } catch(e){}
       }, 5000);
     }
-    /* 문장·쉼표 단위로 나누고 긴 조각은 60자 이하로 재분할해 순서대로 큐 재생 */
-    var chunks = splitForSpeech(text, 60);
+    setAudioSession("playback");
+    /* 구글 음성의 길이 제한(약 200자)보다 짧게 나눕니다. */
+    var chunks = splitForSpeech(text, 150);
     if (!chunks.length) chunks = [text];
-    var anyOk = false;
-    var deviceFailed = false;
-    /* cancel() 직후 바로 speak하면 첫 조각이 잘릴 수 있어 살짝 늦춤 */
-    var chain = cancelled
-      ? new Promise(function(r){ setTimeout(r, 150); })
+    var allOk = true;
+    /* cancel() 직후나 마이크가 꺼진 직후에는 첫소리가 잘릴 수 있어 살짝 늦춤 */
+    var delay = Math.max(cancelled ? 150 : 0, 400 - (Date.now() - micEndedAt), 0);
+    var chain = delay
+      ? new Promise(function(r){ setTimeout(r, delay); })
       : Promise.resolve();
-    chunks.forEach(function(chunk){
-      chain = chain.then(function(){
-        if (token !== speakToken) return;
-        var deviceAttempt = deviceFailed
-          ? Promise.resolve(false)
-          : speakWithDevice(chunk, lang, token);
-        return deviceAttempt.then(function(ok){
-          if (ok === true){ anyOk = true; return; }
-          if (token !== speakToken) return;
-          /* 기기 음성이 실패하면 남은 조각은 Google 음성으로 통일 (조각마다 재시도해 끊기지 않게) */
-          deviceFailed = true;
-          /* 폴백 Google TTS도 100자 이하 청크로 나눠 순차 재생 */
-          var sub = splitForSpeech(chunk, 100);
-          var subChain = Promise.resolve();
-          sub.forEach(function(part){
-            subChain = subChain.then(function(){
-              if (token !== speakToken) return;
-              return speakChunkGoogle(part, lang, token).then(function(ok2){
-                if (ok2 === true) anyOk = true;
-              });
-            });
-          });
-          return subChain;
-        });
+    var engines = voicePref === "google" && lang === "en"
+      ? [speakChunkGoogle, speakWithDevice]
+      : [speakWithDevice, speakChunkGoogle];
+    chain = chain.then(function(){
+      return playChunks(engines[0], chunks, 0, lang, token);
+    }).then(function(failedAt){
+      if (token !== speakToken || failedAt < 0) return;
+      return playChunks(engines[1], chunks, failedAt, lang, token).then(function(again){
+        if (again >= 0) allOk = false;
       });
     });
     return chain.then(function(){
@@ -728,14 +833,14 @@
       btnReplay.classList.remove("speaking");
       btnListenBig.classList.remove("speaking");
       btnListenBig.textContent = "🔊 영어로 듣기";
-      return anyOk;
+      return allOk;
     });
   }
 
   function speakAndNotify(text, lang){
     return speak(text, lang).then(function(ok){
       if (ok === false){
-        setStatus("소리가 안 나오면 큰 “영어로 듣기” 버튼을 눌러 주세요. 아이폰 옆면 무음 스위치와 볼륨도 확인해 주세요.", true);
+        setStatus("소리가 나오지 않았어요. " + (lang === "en" ? "큰 “영어로 듣기”" : "“한국어로 다시 듣기”") + " 버튼을 눌러 주세요. 아이폰 옆면 무음 스위치와 볼륨도 확인해 주세요.", true);
         btnReplay.classList.add("attention");
       }
       return ok;
@@ -787,11 +892,15 @@
       return;
     }
     stopSpeaking();
+    translateSeq++;
+    setAudioSession("auto");
     btnListenBig.hidden = true;
     if (dir === "ko") unlockAudio();
     listeningDir = dir;
     finalTranscript = "";
     gotResult = false;
+    lastShown = "";
+    discardSpeech = false;
 
     var btn = dir === "ko" ? btnKo : btnEn;
     var other = dir === "ko" ? btnEn : btnKo;
@@ -811,6 +920,7 @@
     recognition.maxAlternatives = 1;
 
     recognition.onresult = function(ev){
+      if (discardSpeech) return;
       var interim = "";
       for (var i = ev.resultIndex; i < ev.results.length; i++){
         var r = ev.results[i];
@@ -820,11 +930,13 @@
       var shown = (finalTranscript + interim).trim();
       if (shown){
         gotResult = true;
+        lastShown = shown;
         setCard(srcText, shown, { en: dir === "en", interim: !finalTranscript });
       }
     };
 
     recognition.onerror = function(ev){
+      if (discardSpeech) return;
       var msg = errorMessage(ev.error, dir);
       if (msg) setStatus(msg, true);
       if (ev.error === "not-allowed" || ev.error === "service-not-allowed"){
@@ -833,10 +945,13 @@
     };
 
     recognition.onend = function(){
-      var text = finalTranscript.trim();
+      /* 아이폰은 확정 결과 없이 끝나는 경우가 있어, 그때는 화면에 보인 내용을 씁니다. */
+      var text = finalTranscript.trim() || lastShown;
       listeningDir = null;
       recognition = null;
+      micEndedAt = Date.now();
       resetButtons();
+      if (discardSpeech) return;
       if (text){
         doTranslate(text, dir);
       } else if (!gotResult){
@@ -858,8 +973,9 @@
     }
   }
 
-  function stopListening(){
+  function stopListening(discard){
     if (recognition){
+      if (discard) discardSpeech = true;
       try { recognition.stop(); } catch(e){}
     }
   }
@@ -867,6 +983,7 @@
   /* ---------- 번역 실행 ---------- */
   function doTranslate(text, from){
     var to = from === "ko" ? "en" : "ko";
+    var seq = ++translateSeq;
     btnListenBig.hidden = true;
     srcFlag.textContent = LANG[from].flag;
     srcLabel.textContent = "들은 말 · " + LANG[from].name;
@@ -877,6 +994,7 @@
     setStatus("번역하고 있어요…", false, true);
 
     translate(text, from, to).then(function(out){
+      if (seq !== translateSeq) return;
       showPair(from, text, to, out);
       if (to === "en"){
         /* 자동 재생을 시도하고, 막히면 큰 "영어로 듣기" 버튼을 한 번 탭하면 됨 */
@@ -887,6 +1005,7 @@
         setStatus("한국어로 번역했어요. 큰 글씨로 확인하세요.");
       }
     }).catch(function(){
+      if (seq !== translateSeq) return;
       setCard(dstText, "번역이 여기에 크게 나와요.", { placeholder:true, en: to === "en" });
       setStatus("번역에 실패했어요. 인터넷 연결을 확인하고 다시 말씀해 주세요. 문장이 너무 길면 짧게 끊어 보세요.", true);
     });
@@ -896,17 +1015,31 @@
   btnEn.addEventListener("click", function(){ startListening("en"); });
 
   /* 소리 테스트: 누르는 즉시 영어로 말해 스피커 경로를 확인 */
-  btnSoundTest.addEventListener("click", function(){
-    if (speakingNow){ stopSpeaking(); setStatus("소리 테스트를 멈췄어요."); return; }
+  function testSound(){
+    stopListening(true);
+    stopSpeaking();
     unlockAudio();
     setStatus("소리 테스트 중이에요. 스피커에서 영어가 들리는지 확인해 주세요.");
-    speak("Hello, this is a sound test.", "en").then(function(ok){
+    speak("Hello, nice to meet you. This is a sound test.", "en").then(function(ok){
       if (ok === true){
-        setStatus("소리가 들리면 준비 완료예요. 한국어로 말씀하시면 영어로 읽어 드립니다.");
+        setStatus("재생이 끝났어요. 발음이 어색하면 다른 목소리를 골라 보세요.");
       } else if (ok === false){
-        setStatus("소리가 나오지 않았어요. 아이폰 옆면 무음 스위치가 꺼져 있는지, 볼륨이 올라가 있는지 확인하고 다시 눌러 주세요.", true);
+        setStatus("소리가 나오지 않았어요. 아이폰 옆면 무음 스위치가 꺼져 있는지, 볼륨이 올라가 있는지 확인하거나, 목소리를 바꿔 보세요.", true);
       }
     });
+  }
+  btnSoundTest.addEventListener("click", function(){
+    if (speakingNow){ stopSpeaking(); setStatus("소리를 멈췄어요."); return; }
+    testSound();
+  });
+  voiceSelect.addEventListener("change", function(){
+    voicePref = voiceSelect.value;
+    savePref("hanyeong-voice", voicePref);
+    testSound();
+  });
+  rateSelect.addEventListener("change", function(){
+    savePref("hanyeong-rate", rateSelect.value);
+    testSound();
   });
 
   /* 큰 "영어로 듣기": 자동 재생이 막혔어도 한 번 탭하면 바로 소리 남 */
@@ -945,8 +1078,9 @@
       textInput.focus();
       return;
     }
+    stopListening(true);
+    stopSpeaking();
     unlockAudio();
-    stopListening();
     doTranslate(text, "ko");
   }
   btnTextTranslate.addEventListener("click", translateFromText);
@@ -978,8 +1112,10 @@
     b.className = "chip";
     b.textContent = p.ko;
     b.addEventListener("click", function(){
+      stopListening(true);
+      stopSpeaking();
+      translateSeq++;
       unlockAudio();
-      stopListening();
       showPair("ko", p.ko, "en", p.en);
       setStatus("영어로 읽어 드릴게요. 소리가 안 나면 위의 큰 “영어로 듣기” 버튼을 눌러 주세요.");
       speakAndNotify(p.en, "en");
@@ -990,19 +1126,17 @@
 
   /* 기기 음성 목록 미리 불러오기 (1차 재생 경로) */
   if ("speechSynthesis" in window){
-    refreshVoices();
+    var updateVoices = function(){ refreshVoices(); fillVoiceSelect(); };
+    updateVoices();
     try {
       if (window.speechSynthesis.addEventListener){
-        window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
-      } else {
-        window.speechSynthesis.onvoiceschanged = refreshVoices;
+        window.speechSynthesis.addEventListener("voiceschanged", updateVoices);
       }
     } catch(e){}
+    ensureVoices().then(fillVoiceSelect);
+  } else {
+    fillVoiceSelect();
   }
-
-  /* 첫 터치·클릭 순간 오디오를 미리 활성화해 두면 번역 후 자동 재생이 막히지 않아요 */
-  window.addEventListener("pointerdown", unlockAudio);
-  window.addEventListener("keydown", unlockAudio);
 
   if (!SR){
     setStatus("이 브라우저에서는 음성 인식을 쓸 수 없어요. 아이폰은 Safari, 안드로이드는 Chrome으로 열어 주세요. 글로 쓰는 번역과 자주 쓰는 말은 지금도 쓸 수 있어요.", true);
