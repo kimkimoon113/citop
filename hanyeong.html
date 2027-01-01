@@ -317,6 +317,10 @@
   var synthActive = false;      // 기기 음성 재생 중
   var speakingNow = false;      // 어떤 경로로든 재생 중
   var cachedVoices = [];        // 기기 음성 목록 캐시
+  var voicesWaited = false;     // 음성 목록 대기를 이미 했는지 (청크마다 1초씩 기다리지 않게)
+  var utteranceRefs = [];       // 재생 중인 utterance 참조 유지 (참조가 사라지면 중간에 잘릴 수 있음)
+  var primerUtterance = null;   // 활성화용 무음 발화 참조 유지
+  var resumeTimer = null;       // 재생 중 speechSynthesis.resume() 주기 타이머
 
   /* ---------- 상태 표시 ---------- */
   function setStatus(msg, isError, busy){
@@ -409,23 +413,29 @@
   }
 
   /* ---------- 음성 재생: 기기 음성(speechSynthesis) 먼저, 없을 때/오류일 때만 Google TTS ---------- */
-  function chunkText(text, max){
-    var parts = [];
-    var rest = text.trim();
-    while (rest.length > max){
-      var cut = -1;
-      var window_ = rest.slice(0, max);
-      var marks = ["。","！","？",".","!","?","、",","," "];
-      for (var i = 0; i < marks.length && cut < 0; i++){
-        var idx = window_.lastIndexOf(marks[i]);
-        if (idx > max * 0.4) cut = idx + 1;
+  /* 긴 문장을 한 번에 읽으면 중간에 잘리므로, 문장 부호(.!? 및 쉼표) 단위로 나누고
+     긴 조각은 max자 이하로 다시 나눠 순서대로 큐 재생한다.
+     숫자 안의 마침표·쉼표(3.5, 1,000)는 문장 부호로 보지 않는다. */
+  function splitForSpeech(text, max){
+    var protectedText = String(text || "").replace(/\s+/g, " ").trim()
+      .replace(/(\d)\.(\d)/g, "$1\u0001$2")
+      .replace(/(\d),(\d)/g, "$1\u0002$2");
+    if (!protectedText) return [];
+    var pieces = protectedText.match(/[^.!?,]+(?:[.!?,]+["'”’)\]]*)?/g) || [protectedText];
+    var chunks = [];
+    pieces.forEach(function(piece){
+      var restored = piece.replace(/\u0001/g, ".").replace(/\u0002/g, ",").trim();
+      if (!/[A-Za-z0-9\uAC00-\uD7A3]/.test(restored)) return;
+      while (restored.length > max){
+        var window_ = restored.slice(0, max + 1);
+        var cut = window_.lastIndexOf(" ");
+        if (cut <= 0) cut = max;
+        chunks.push(restored.slice(0, cut).trim());
+        restored = restored.slice(cut).trim();
       }
-      if (cut < 0) cut = max;
-      parts.push(rest.slice(0, cut).trim());
-      rest = rest.slice(cut).trim();
-    }
-    if (rest) parts.push(rest);
-    return parts.filter(Boolean);
+      if (restored) chunks.push(restored);
+    });
+    return chunks.filter(Boolean);
   }
 
   /* 버튼을 누르는 순간(사용자 제스처 안) 오디오를 미리 잠금 해제.
@@ -453,7 +463,7 @@
         ttsAudio.setAttribute("playsinline", "");
       }
       /* 무음 스트림을 제스처 안에서 한 번 재생해 두면, 같은 요소로 나중에 소리를 낼 수 있음 */
-      if (!audioPrimed && !audioPriming && !ttsActive && audioCtx && audioCtx.createMediaStreamDestination){
+      if (!audioPrimed && !audioPriming && !ttsActive && !speakingNow && audioCtx && audioCtx.createMediaStreamDestination){
         audioPriming = true;
         var dest = audioCtx.createMediaStreamDestination();
         var osc = audioCtx.createOscillator();
@@ -476,10 +486,12 @@
     } catch(e){ audioPriming = false; }
     try {
       /* 기기 음성도 제스처 안에서 한 번 활성화 */
-      if (!synthPrimed && !synthActive && "speechSynthesis" in window){
+      if (!synthPrimed && !synthActive && !speakingNow && "speechSynthesis" in window){
         var u = new SpeechSynthesisUtterance(" ");
         u.volume = 0;
         u.lang = "en-US";
+        primerUtterance = u;
+        u.onend = u.onerror = function(){ if (primerUtterance === u) primerUtterance = null; };
         window.speechSynthesis.speak(u);
         synthPrimed = true;
       }
@@ -495,11 +507,12 @@
     return new Promise(function(resolve){
       if (!("speechSynthesis" in window)){ resolve([]); return; }
       var voices = refreshVoices();
-      if (voices.length){ resolve(voices); return; }
+      if (voices.length || voicesWaited){ resolve(voices); return; }
       var done = false;
       var finish = function(){
         if (done) return;
         done = true;
+        voicesWaited = true;
         resolve(refreshVoices());
       };
       try {
@@ -513,7 +526,9 @@
     });
   }
 
-  /* 1차 재생 경로: 기기 speechSynthesis (en-US 음성 선택) */
+  /* 1차 재생 경로: 기기 speechSynthesis (en-US 음성 선택).
+     조각 하나(60자 이하)만 읽고, 끝나면 다음 조각으로 넘어간다.
+     청크마다 cancel()을 부르면 다음 발화까지 취소돼 잘릴 수 있어 부르지 않는다. */
   function speakWithDevice(text, lang, token){
     if (!("speechSynthesis" in window)) return Promise.resolve(false);
     if (token !== speakToken) return Promise.resolve(null);
@@ -521,9 +536,6 @@
       return new Promise(function(resolve){
         if (token !== speakToken){ resolve(null); return; }
         var synth = window.speechSynthesis;
-        /* 이전 발화가 큐에 남아 새 발화를 막지 않도록 speak 전에 항상 비움 */
-        try { synth.cancel(); } catch(e){}
-        synthActive = false;
         var u = new SpeechSynthesisUtterance(text);
         u.lang = lang === "en" ? "en-US" : "ko-KR";
         u.volume = 1;
@@ -538,39 +550,47 @@
           }
         }
         if (chosen) u.voice = chosen;
+        /* utterance 참조를 큐가 끝날 때까지 유지 — 참조가 사라지면 일부 브라우저가 중간에 끊음 */
+        utteranceRefs.push(u);
         var done = false, started = false;
-        var resumeTimer = null, startTimer = null, maxTimer = null, speakTimer = null;
+        var startTimer = null, maxTimer = null, watchdog = null;
+        var startedAt = Date.now();
+        var idleChecks = 0;
         var finish = function(ok){
           if (done) return;
           done = true;
           synthActive = false;
-          if (resumeTimer) clearInterval(resumeTimer);
           if (startTimer) clearTimeout(startTimer);
           if (maxTimer) clearTimeout(maxTimer);
-          if (speakTimer) clearTimeout(speakTimer);
+          if (watchdog) clearInterval(watchdog);
           resolve(ok);
         };
-        u.onstart = function(){ started = true; };
+        u.onstart = function(){ started = true; startedAt = Date.now(); };
         u.onend = function(){ finish(true); };
-        u.onerror = function(ev){
-          var err = ev && ev.error;
-          if (err === "interrupted" || err === "canceled") finish(token === speakToken ? started : null);
-          else finish(false);
+        u.onerror = function(){
+          /* 우리 멈추기(stopSpeaking)로 취소된 경우만 조용히 종료하고,
+             그 외 오류는 false를 돌려줘 이 조각을 Google 음성으로 다시 읽게 한다 */
+          finish(token !== speakToken ? null : false);
         };
-        /* cancel() 직후 바로 speak하면 일부 브라우저가 새 발화까지 취소하므로 살짝 늦춤 */
-        speakTimer = setTimeout(function(){
-          if (token !== speakToken){ finish(null); return; }
-          synthActive = true;
-          try { synth.speak(u); } catch(e){ finish(false); return; }
-          try { synth.resume(); } catch(e){}
-          /* Chrome에서 긴 문장이 중간에 멈추는 문제 방지 */
-          resumeTimer = setInterval(function(){ try { synth.resume(); } catch(e){} }, 5000);
-          startTimer = setTimeout(function(){
-            if (!started && !synth.speaking && !synth.pending) finish(false);
-          }, 2500);
-          maxTimer = setTimeout(function(){ finish(started || synth.speaking); },
-                                 Math.max(8000, text.length * 600));
-        }, 60);
+        synthActive = true;
+        try { synth.speak(u); } catch(e){ finish(false); return; }
+        try { synth.resume(); } catch(e){}
+        startTimer = setTimeout(function(){
+          if (!started && !synth.speaking && !synth.pending) finish(false);
+        }, 3000);
+        /* onend가 오지 않는 브라우저에서도 다음 조각이 막히지 않게 감시 */
+        watchdog = setInterval(function(){
+          if (synth.speaking) started = true;
+          var minMs = Math.max(1200, text.length * 45);
+          if (started && Date.now() - startedAt > minMs && !synth.speaking && !synth.pending){
+            idleChecks++;
+            if (idleChecks >= 2) finish(true);
+          } else {
+            idleChecks = 0;
+          }
+        }, 500);
+        maxTimer = setTimeout(function(){ finish(started || synth.speaking || synth.pending); },
+                               Math.max(10000, text.length * 300 + 5000));
       });
     });
   }
@@ -587,7 +607,7 @@
       var url = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" +
                 encodeURIComponent(lang) + "&q=" + encodeURIComponent(text);
       var done = false, started = false;
-      var loadTimer = null, maxTimer = null;
+      var loadTimer = null, maxTimer = null, watchdog = null;
       var finish = function(ok){
         if (done) return;
         done = true;
@@ -595,6 +615,7 @@
         if (ttsFinish === finish) ttsFinish = null;
         if (loadTimer) clearTimeout(loadTimer);
         if (maxTimer) clearTimeout(maxTimer);
+        if (watchdog) clearInterval(watchdog);
         resolve(ok);
       };
       ttsFinish = finish;
@@ -612,22 +633,35 @@
       /* 자동재생 정책 등으로 play()가 거부되면 즉시 기기 음성 폴백으로 넘어감 */
       if (p && p.catch) p.catch(function(){ finish(token === speakToken ? false : null); });
       loadTimer = setTimeout(function(){ if (!started) finish(false); }, 5000);
-      maxTimer = setTimeout(function(){ finish(started); }, 30000);
+      /* ended 이벤트가 오지 않아도 다음 청크가 막히지 않게 감시 */
+      watchdog = setInterval(function(){ if (started && audio.ended) finish(true); }, 500);
+      maxTimer = setTimeout(function(){ finish(started); },
+                             Math.max(15000, text.length * 300));
     });
   }
 
+  /* 멈추기: 현재 조각만이 아니라 남은 큐 전체를 취소한다.
+     실제로 취소한 게 있으면 true (새 재생을 살짝 늦춰 cancel 직후 발화가 잘리지 않게) */
   function stopSpeaking(){
     speakToken++;
-    if (ttsAudio && ttsActive){ try { ttsAudio.pause(); } catch(e){} ttsActive = false; }
+    var cancelled = false;
+    if (resumeTimer){ clearInterval(resumeTimer); resumeTimer = null; }
+    if (ttsAudio && ttsActive){ try { ttsAudio.pause(); } catch(e){} ttsActive = false; cancelled = true; }
     if (ttsFinish){ var f = ttsFinish; ttsFinish = null; f(null); }
-    if (synthActive && "speechSynthesis" in window){
-      try { window.speechSynthesis.cancel(); } catch(e){}
+    if ("speechSynthesis" in window){
+      var synth = window.speechSynthesis;
+      if (synthActive || utteranceRefs.length || synth.speaking || synth.pending){
+        try { synth.cancel(); } catch(e){}
+        cancelled = true;
+      }
       synthActive = false;
     }
+    utteranceRefs = [];
     speakingNow = false;
     btnReplay.classList.remove("speaking");
     btnListenBig.classList.remove("speaking");
     btnListenBig.textContent = "🔊 영어로 듣기";
+    return cancelled;
   }
 
   /* 번역 음성 재생: 기기 음성(en-US/ko-KR)을 1차로 사용하고,
@@ -635,7 +669,7 @@
      반환값: true=소리 남, false=둘 다 실패, null=사용자가 멈춤/다른 재생으로 교체됨 */
   function speak(text, lang){
     if (!text) return Promise.resolve(false);
-    stopSpeaking();
+    var cancelled = stopSpeaking();
     var token = speakToken;
     speakingNow = true;
     btnReplay.classList.add("speaking");
@@ -644,23 +678,52 @@
       btnListenBig.classList.add("speaking");
       btnListenBig.textContent = "🔊 읽고 있어요… 눌러서 멈추기";
     }
-    var chunks = chunkText(text, 180);
+    /* 재생 내내 5초 간격으로 resume() — Chrome에서 긴 발화가 중간에 멈추는 문제 방지 */
+    if ("speechSynthesis" in window){
+      resumeTimer = setInterval(function(){
+        if (token !== speakToken) return;
+        try { window.speechSynthesis.resume(); } catch(e){}
+      }, 5000);
+    }
+    /* 문장·쉼표 단위로 나누고 긴 조각은 60자 이하로 재분할해 순서대로 큐 재생 */
+    var chunks = splitForSpeech(text, 60);
+    if (!chunks.length) chunks = [text];
     var anyOk = false;
-    var chain = Promise.resolve();
+    var deviceFailed = false;
+    /* cancel() 직후 바로 speak하면 첫 조각이 잘릴 수 있어 살짝 늦춤 */
+    var chain = cancelled
+      ? new Promise(function(r){ setTimeout(r, 150); })
+      : Promise.resolve();
     chunks.forEach(function(chunk){
       chain = chain.then(function(){
         if (token !== speakToken) return;
-        return speakWithDevice(chunk, lang, token).then(function(ok){
+        var deviceAttempt = deviceFailed
+          ? Promise.resolve(false)
+          : speakWithDevice(chunk, lang, token);
+        return deviceAttempt.then(function(ok){
           if (ok === true){ anyOk = true; return; }
           if (token !== speakToken) return;
-          return speakChunkGoogle(chunk, lang, token).then(function(ok2){
-            if (ok2 === true) anyOk = true;
+          /* 기기 음성이 실패하면 남은 조각은 Google 음성으로 통일 (조각마다 재시도해 끊기지 않게) */
+          deviceFailed = true;
+          /* 폴백 Google TTS도 100자 이하 청크로 나눠 순차 재생 */
+          var sub = splitForSpeech(chunk, 100);
+          var subChain = Promise.resolve();
+          sub.forEach(function(part){
+            subChain = subChain.then(function(){
+              if (token !== speakToken) return;
+              return speakChunkGoogle(part, lang, token).then(function(ok2){
+                if (ok2 === true) anyOk = true;
+              });
+            });
           });
+          return subChain;
         });
       });
     });
     return chain.then(function(){
       if (token !== speakToken) return null;
+      if (resumeTimer){ clearInterval(resumeTimer); resumeTimer = null; }
+      utteranceRefs = [];
       speakingNow = false;
       btnReplay.classList.remove("speaking");
       btnListenBig.classList.remove("speaking");
