@@ -105,6 +105,18 @@
   .btn.ghost{background:#f1ead6;color:#1a2a4a}
   .btn[disabled]{opacity:.45;cursor:default}
   .btn.speaking{background:#b8860b;color:#fff}
+  .btn.attention{box-shadow:0 0 0 4px rgba(184,134,11,.45);animation:attn 1s ease-in-out 3}
+  @keyframes attn{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  @media (prefers-reduced-motion:reduce){.btn.attention{animation:none}}
+  .btn.big-listen{flex:1 1 100%;min-height:68px;justify-content:center;font-size:21px;border-radius:18px}
+  .test-btn{
+    width:100%;margin-top:12px;min-height:56px;border-radius:16px;
+    border:2px dashed #c9b978;background:#fffdf7;color:#1a2a4a;
+    font-size:17.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform .12s ease,background .12s ease;
+  }
+  .test-btn:active{transform:scale(.98);background:#f3ead2}
+  .sound-hint{margin:8px 2px 0;font-size:14.5px;line-height:1.55;color:#6b5a1e;text-align:center;font-weight:600}
 
   /* ---- text input ---- */
   .section{margin-top:30px}
@@ -156,7 +168,7 @@
 
   <div class="intro">
     <h1>말하면 바로 <span class="gold">통역</span>돼요</h1>
-    <p>한국어로 말씀하시면 일본어로 읽어 드리고, 일본어를 들려주시면 한국어로 보여 드립니다.</p>
+    <p>한국어로 말씀하시면 일본어로 번역해 스피커로 읽어 드리고, 일본어를 들려주시면 한국어로 크게 보여 드립니다.</p>
   </div>
 
   <div class="talk-grid">
@@ -175,10 +187,13 @@
       </span>
       <span>
         <span class="t-title">일본어 듣기</span>
-        <span class="t-sub" id="subJa">상대방이 말하면<br>한국어로 보여 드려요</span>
+        <span class="t-sub" id="subJa">상대방이 말하면<br>한국어로 크게 보여 드려요</span>
       </span>
     </button>
   </div>
+
+  <button type="button" class="test-btn" id="btnTest">🔊 소리 테스트 — 일본어 소리가 나오는지 확인</button>
+  <p class="sound-hint">소리가 안 나오면 아이폰 옆면 무음 스위치를 끄고, 볼륨을 올려 주세요.</p>
 
   <p class="status" id="status" role="status" aria-live="polite"></p>
 
@@ -192,9 +207,9 @@
       <div class="label"><span class="flag" id="dstFlag">🇯🇵</span><span id="dstLabel">일본어 번역</span></div>
       <div class="text jp placeholder" id="dstText">번역이 여기에 크게 나와요.</div>
       <div class="card-actions">
-        <button type="button" class="btn primary" id="btnReplay" disabled>
+        <button type="button" class="btn primary big-listen" id="btnReplay" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          <span id="replayLabel">번역 다시 듣기</span>
+          <span id="replayLabel">🔊 일본어로 듣기</span>
         </button>
         <button type="button" class="btn ghost" id="btnCopy" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
@@ -245,7 +260,7 @@
     <p class="note"><b>인터넷이 필요해요.</b> 음성 인식과 번역은 인터넷으로 이뤄지니, 일본에서는 와이파이나 데이터(로밍·유심·eSIM)를 켜 두세요. 처음 쓸 때 마이크 사용을 물어보면 <b>“허용”</b>을 눌러 주세요.</p>
   </section>
 
-  <footer>긴 문장보다 짧게 끊어 말씀하시면 더 정확해요.<br>소리가 안 나오면 무음 모드와 볼륨을 확인해 주세요.</footer>
+  <footer>긴 문장보다 짧게 끊어 말씀하시면 더 정확해요.</footer>
 </main>
 
 <script>
@@ -260,6 +275,7 @@
   var dstFlag = $("dstFlag"), dstLabel = $("dstLabel"), dstText = $("dstText");
   var btnReplay = $("btnReplay"), btnCopy = $("btnCopy"), replayLabel = $("replayLabel");
   var textInput = $("textInput"), btnTextTranslate = $("btnTextTranslate"), btnTextClear = $("btnTextClear");
+  var btnTest = $("btnTest");
 
   var LANG = {
     ko: { recog:"ko-KR", tts:"ko", flag:"🇰🇷", name:"한국어" },
@@ -274,6 +290,13 @@
   var lastTranslationLang = "ja";
   var speakToken = 0;           // 재생 중단 토큰
   var currentAudio = null;
+  var audioCtx = null;          // 버튼을 누르는 순간 잠금 해제용
+  var ttsAudio = null;          // 제스처 안에서 풀어 둔 하나의 오디오 요소 재사용
+  var silentUrl = null;
+  var synthActive = false;      // 실제 기기 음성이 재생/대기 중인지
+  var pendingSpeakFinish = null;
+  var currentUtterance = null;  /* 재생 중 utterance가 사라지지 않게 붙잡아 둠 */
+  var voicesCache = [];
 
   /* ---------- 상태 표시 ---------- */
   function setStatus(msg, isError, busy){
@@ -303,9 +326,17 @@
     setCard(dstText, dst, { jp: dstLang === "ja" });
     lastTranslation = dst;
     lastTranslationLang = dstLang;
-    btnReplay.disabled = false;
     btnCopy.disabled = false;
-    replayLabel.textContent = dstLang === "ja" ? "일본어로 다시 듣기" : "한국어로 다시 듣기";
+    btnReplay.classList.remove("attention");
+    /* 소리는 한국어→일본어 번역만 냅니다. 일본어→한국어는 큰 글씨로만 보여 줍니다. */
+    if (dstLang === "ja"){
+      btnReplay.style.display = "";
+      btnReplay.disabled = false;
+      replayLabel.textContent = "🔊 일본어로 듣기";
+    } else {
+      btnReplay.style.display = "none";
+      btnReplay.disabled = true;
+    }
   }
 
   /* ---------- 번역 (MyMemory) ---------- */
@@ -358,7 +389,7 @@
     });
   }
 
-  /* ---------- 음성 재생: Google TTS 먼저, 실패하면 기기 음성 ---------- */
+  /* ---------- 음성 재생: 기기 음성 먼저, 실패하면 Google TTS ---------- */
   function chunkText(text, max){
     var parts = [];
     var rest = text.trim();
@@ -378,24 +409,142 @@
     return parts.filter(Boolean);
   }
 
+  function getTtsAudio(){
+    if (!ttsAudio){
+      ttsAudio = new Audio();
+      ttsAudio.preload = "auto";
+      ttsAudio.setAttribute("playsinline", "");
+    }
+    return ttsAudio;
+  }
+
+  function refreshVoices(){
+    if ("speechSynthesis" in window){
+      var v = window.speechSynthesis.getVoices() || [];
+      if (v.length) voicesCache = v;
+    }
+    return voicesCache;
+  }
+
+  function pickVoice(lang){
+    var voices = refreshVoices();
+    var prefix = lang === "ja" ? "ja" : "ko";
+    var i;
+    for (i = 0; i < voices.length; i++){
+      if (voices[i].lang && voices[i].lang.toLowerCase().replace("_", "-").indexOf(prefix + "-") === 0) return voices[i];
+    }
+    for (i = 0; i < voices.length; i++){
+      if (voices[i].lang && voices[i].lang.toLowerCase().indexOf(prefix) === 0) return voices[i];
+    }
+    return null;
+  }
+
+  /* 무음 WAV를 코드로 만들어 잠금 해제 재생에 씁니다. */
+  function makeSilentUrl(){
+    if (silentUrl) return silentUrl;
+    var rate = 8000, seconds = 0.05;
+    var samples = Math.floor(rate * seconds);
+    var buffer = new ArrayBuffer(44 + samples * 2);
+    var view = new DataView(buffer);
+    function writeStr(offset, str){
+      for (var i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+    }
+    writeStr(0, "RIFF"); view.setUint32(4, 36 + samples * 2, true);
+    writeStr(8, "WAVE"); writeStr(12, "fmt ");
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true); view.setUint32(24, rate, true);
+    view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true); writeStr(36, "data");
+    view.setUint32(40, samples * 2, true);
+    /* 샘플 데이터는 0(무음)으로 둡니다. */
+    silentUrl = URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+    return silentUrl;
+  }
+
+  /*
+    버튼을 누르는 순간(사용자 제스처 안)에 반드시 호출합니다.
+    번역은 비동기라 그때 처음 소리를 내려 하면 휴대폰이 자동 재생을 막을 수 있어,
+    AudioContext resume + 무음 재생 + speechSynthesis 빈 utterance로 미리 풀어 둡니다.
+  */
+  function unlockAudio(){
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC){
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended"){
+          var rp = audioCtx.resume();
+          if (rp && rp.catch) rp.catch(function(){});
+        }
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        gain.gain.value = 0;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+      }
+    } catch(e){}
+    try {
+      var audio = getTtsAudio();
+      audio.muted = false;
+      audio.volume = 1;
+      audio.src = makeSilentUrl();
+      var p = audio.play();
+      if (p && p.catch) p.catch(function(){});
+    } catch(e){}
+    try {
+      if ("speechSynthesis" in window){
+        window.speechSynthesis.resume();
+        var u = new SpeechSynthesisUtterance(" ");
+        u.lang = "ja-JP";
+        u.volume = 0;
+        var voice = pickVoice("ja");
+        if (voice) u.voice = voice;
+        window.speechSynthesis.speak(u);
+      }
+    } catch(e){}
+  }
+
   function speakWithDevice(text, lang, token){
     return new Promise(function(resolve){
       if (!("speechSynthesis" in window) || token !== speakToken){ resolve(false); return; }
-      try { window.speechSynthesis.cancel(); } catch(e){}
+      var synth = window.speechSynthesis;
       var u = new SpeechSynthesisUtterance(text);
       u.lang = lang === "ja" ? "ja-JP" : "ko-KR";
       u.rate = 0.95;
-      var voices = window.speechSynthesis.getVoices() || [];
-      var prefix = lang === "ja" ? "ja" : "ko";
-      for (var i = 0; i < voices.length; i++){
-        if (voices[i].lang && voices[i].lang.toLowerCase().indexOf(prefix) === 0){ u.voice = voices[i]; break; }
-      }
-      var done = false;
-      var finish = function(ok){ if (!done){ done = true; resolve(ok); } };
+      u.volume = 1;
+      var voice = pickVoice(lang);
+      if (voice) u.voice = voice;
+      currentUtterance = u;
+      var done = false, started = false;
+      synthActive = true;
+      var keepAlive = setInterval(function(){
+        try { synth.resume(); } catch(e){}
+      }, 5000);
+      var finish = function(ok){
+        if (done) return;
+        done = true;
+        clearInterval(keepAlive);
+        if (pendingSpeakFinish === finish) pendingSpeakFinish = null;
+        if (currentUtterance === u) currentUtterance = null;
+        if (token === speakToken) synthActive = false;
+        resolve(ok);
+      };
+      pendingSpeakFinish = finish;
+      u.onstart = function(){ started = true; };
       u.onend = function(){ finish(true); };
       u.onerror = function(){ finish(false); };
-      setTimeout(function(){ finish(true); }, Math.max(4000, text.length * 450));
-      window.speechSynthesis.speak(u);
+      /* 시작조차 못 하면 취소하고 Google TTS 폴백으로 넘어갑니다. */
+      setTimeout(function(){
+        if (!done && !started){
+          try { synth.cancel(); } catch(e){}
+          finish(false);
+        }
+      }, 2500);
+      setTimeout(function(){ if (!done) finish(started); }, Math.max(10000, text.length * 700));
+      try { synth.cancel(); } catch(e){}
+      try { synth.resume(); } catch(e){}
+      synth.speak(u);
     });
   }
 
@@ -403,43 +552,98 @@
     return new Promise(function(resolve){
       if (token !== speakToken){ resolve(false); return; }
       var url = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" +
-                encodeURIComponent(lang) + "&q=" + encodeURIComponent(text);
-      var audio = new Audio(url);
+                encodeURIComponent(lang) + "&total=1&idx=0&textlen=" + text.length +
+                "&q=" + encodeURIComponent(text);
+      /* 제스처 안에서 무음 재생으로 풀어 둔 같은 요소를 재사용합니다. */
+      var audio = getTtsAudio();
       currentAudio = audio;
-      var done = false;
-      var finish = function(ok){ if (!done){ done = true; if (currentAudio === audio) currentAudio = null; resolve(ok); } };
+      var done = false, started = false, lastTime = -1, stallTicks = 0;
+      var stallTimer = setInterval(function(){
+        if (done || !started) return;
+        if (audio.currentTime === lastTime){
+          stallTicks++;
+          if (stallTicks >= 4) finish(false);
+        } else {
+          stallTicks = 0;
+          lastTime = audio.currentTime;
+        }
+      }, 1000);
+      var finish = function(ok){
+        if (done) return;
+        done = true;
+        clearInterval(stallTimer);
+        audio.onplaying = null;
+        audio.onended = null;
+        audio.onerror = null;
+        if (pendingSpeakFinish === finish) pendingSpeakFinish = null;
+        if (!ok){ try { audio.pause(); } catch(e){} }
+        if (currentAudio === audio) currentAudio = null;
+        resolve(ok);
+      };
+      pendingSpeakFinish = finish;
+      audio.onplaying = function(){ started = true; };
       audio.onended = function(){ finish(true); };
       audio.onerror = function(){ finish(false); };
-      var p = audio.play();
+      audio.muted = false;
+      audio.volume = 1;
+      audio.src = url;
+      try { audio.load(); } catch(e){}
+      var p;
+      try { p = audio.play(); } catch(e){ finish(false); return; }
+      /* play()가 거부되면(자동 재생 차단 등) 기기 음성 폴백으로 넘어갑니다. */
       if (p && p.catch) p.catch(function(){ finish(false); });
-      setTimeout(function(){ if (!done && audio.paused && audio.readyState < 2) finish(false); }, 6000);
+      setTimeout(function(){ if (!done && !started) finish(false); }, 5000);
+      setTimeout(function(){ if (!done) finish(false); }, Math.max(20000, text.length * 800));
     });
   }
 
   function stopSpeaking(){
     speakToken++;
+    var finish = pendingSpeakFinish;
+    pendingSpeakFinish = null;
     if (currentAudio){ try { currentAudio.pause(); } catch(e){} currentAudio = null; }
-    if ("speechSynthesis" in window){ try { window.speechSynthesis.cancel(); } catch(e){} }
+    if ("speechSynthesis" in window){
+      try { window.speechSynthesis.cancel(); } catch(e){}
+    }
+    synthActive = false;
+    currentUtterance = null;
     btnReplay.classList.remove("speaking");
+    replayLabel.textContent = "🔊 일본어로 듣기";
+    if (finish) finish(false);
   }
 
-  function speak(text, lang){
-    if (!text) return Promise.resolve();
+  /* 기기 음성(ja-JP)을 먼저, 거부·실패하면 Google TTS(tl=ja)로 반드시 소리를 냅니다. */
+  function speak(text, lang, opts){
+    opts = opts || {};
+    if (!text) return Promise.resolve(false);
     stopSpeaking();
     var token = speakToken;
     btnReplay.classList.add("speaking");
-    var chunks = chunkText(text, 180);
+    btnReplay.classList.remove("attention");
+    if (lastTranslation && lastTranslationLang === "ja") replayLabel.textContent = "■ 멈추기";
+    var chunks = chunkText(text, 90);
+    var allOk = true;
     var chain = Promise.resolve();
     chunks.forEach(function(chunk){
       chain = chain.then(function(){
         if (token !== speakToken) return;
-        return speakChunkGoogle(chunk, lang, token).then(function(ok){
-          if (!ok && token === speakToken) return speakWithDevice(chunk, lang, token);
+        return speakWithDevice(chunk, lang, token).then(function(ok){
+          if (ok || token !== speakToken) return ok;
+          return speakChunkGoogle(chunk, lang, token);
+        }).then(function(ok){
+          if (!ok && token === speakToken) allOk = false;
         });
       });
     });
     return chain.then(function(){
-      if (token === speakToken) btnReplay.classList.remove("speaking");
+      if (token !== speakToken) return false;
+      btnReplay.classList.remove("speaking");
+      replayLabel.textContent = "🔊 일본어로 듣기";
+      if (!allOk && !opts.quietFail){
+        btnReplay.classList.add("attention");
+        setStatus("소리가 나오지 않았어요. 아래 큰 “일본어로 듣기” 버튼을 눌러 주세요. 무음 스위치와 볼륨도 확인해 주세요.", true);
+      }
+      return allOk;
     });
   }
 
@@ -452,7 +656,7 @@
     btnKo.disabled = false;
     btnJa.disabled = false;
     subKo.innerHTML = "누르고 말씀하시면<br>일본어로 읽어 드려요";
-    subJa.innerHTML = "상대방이 말하면<br>한국어로 보여 드려요";
+    subJa.innerHTML = "상대방이 말하면<br>한국어로 크게 보여 드려요";
   }
 
   function errorMessage(code, dir){
@@ -488,6 +692,8 @@
       return;
     }
     stopSpeaking();
+    /* 버튼을 누른 이 순간(제스처 안)에 스피커 잠금을 풀어 둡니다. */
+    unlockAudio();
     listeningDir = dir;
     finalTranscript = "";
     gotResult = false;
@@ -577,10 +783,12 @@
     translate(text, from, to).then(function(out){
       showPair(from, text, to, out);
       if (to === "ja"){
+        /* 한국어→일본어만 스피커로 읽어 줍니다. 실패하면 speak()가 다시 듣기를 안내합니다. */
         setStatus("일본어로 읽어 드릴게요. 상대방에게 들려주세요.");
         speak(out, "ja");
       } else {
-        setStatus("한국어로 번역했어요. 위 카드에서 확인하세요.");
+        /* 일본어→한국어는 자동 음성 없이 큰 글씨로만 보여 줍니다. */
+        setStatus("한국어로 번역했어요. 위 카드의 큰 글씨로 확인하세요.");
       }
     }).catch(function(){
       setCard(dstText, "번역이 여기에 크게 나와요.", { placeholder:true, jp: to === "ja" });
@@ -592,9 +800,10 @@
   btnJa.addEventListener("click", function(){ startListening("ja"); });
 
   btnReplay.addEventListener("click", function(){
-    if (!lastTranslation) return;
+    if (!lastTranslation || lastTranslationLang !== "ja") return;
     if (btnReplay.classList.contains("speaking")){ stopSpeaking(); return; }
-    speak(lastTranslation, lastTranslationLang);
+    unlockAudio();
+    speak(lastTranslation, "ja");
   });
 
   btnCopy.addEventListener("click", function(){
@@ -618,6 +827,8 @@
       return;
     }
     stopListening();
+    stopSpeaking();
+    unlockAudio();
     doTranslate(text, "ko");
   }
   btnTextTranslate.addEventListener("click", translateFromText);
@@ -650,6 +861,8 @@
     b.textContent = p.ko;
     b.addEventListener("click", function(){
       stopListening();
+      stopSpeaking();
+      unlockAudio();
       showPair("ko", p.ko, "ja", p.ja);
       setStatus("일본어로 읽어 드릴게요. 상대방에게 들려주세요.");
       speak(p.ja, "ja");
@@ -658,11 +871,25 @@
     chipsEl.appendChild(b);
   });
 
-  /* 기기 음성 목록 미리 불러오기 (폴백용) */
+  /* 기기 음성 목록 미리 불러오기 (1차 재생용) */
   if ("speechSynthesis" in window){
-    window.speechSynthesis.getVoices();
-    window.speechSynthesis.onvoiceschanged = function(){ window.speechSynthesis.getVoices(); };
+    refreshVoices();
+    window.speechSynthesis.onvoiceschanged = refreshVoices;
   }
+
+  /* ---------- 소리 테스트 ---------- */
+  btnTest.addEventListener("click", function(){
+    stopListening();
+    unlockAudio();
+    setStatus("소리 테스트 중이에요. 일본어 소리가 들리나요?", false, true);
+    speak("こんにちは。音声のテストです。聞こえますか？", "ja", { quietFail: true }).then(function(ok){
+      if (ok){
+        setStatus("소리가 잘 나와요. 이제 한국어로 말씀하시면 일본어로 읽어 드릴게요.");
+      } else {
+        setStatus("소리가 나오지 않았어요. 무음 스위치를 끄고 볼륨을 올린 뒤, 소리 테스트를 다시 눌러 주세요.", true);
+      }
+    });
+  });
 
   if (!SR){
     setStatus("이 브라우저에서는 음성 인식을 쓸 수 없어요. 아이폰은 Safari, 안드로이드는 Chrome으로 열어 주세요. 글로 쓰는 번역과 자주 쓰는 말은 지금도 쓸 수 있어요.", true);
