@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#1a2a4a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="한일 번역기" />
+<link rel="icon" href="data:," />
+<title>한일 번역기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:#f7f3ea;color:#1a2a4a;
+    font-family:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,textarea{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,textarea:focus-visible{outline:3px solid #b8860b;outline-offset:2px}
+
+  .wrap{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+
+  .intro{padding:6px 2px 16px}
+  .intro h1{margin:0;font-size:clamp(26px,6.5vw,38px);line-height:1.25;font-weight:900;letter-spacing:-.02em}
+  .intro h1 .gold{color:#b8860b}
+  .intro p{margin:8px 0 0;font-size:16.5px;line-height:1.55;color:#4a5872}
+
+  /* ---- big talk buttons ---- */
+  .talk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .talk{
+    position:relative;border:0;border-radius:22px;min-height:148px;
+    padding:20px 14px 18px;text-align:left;color:#fff;
+    display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+    box-shadow:0 10px 24px rgba(26,42,74,.18);
+    transition:transform .12s ease,box-shadow .12s ease;
+  }
+  .talk:active{transform:scale(.98)}
+  .talk.ko{background:linear-gradient(160deg,#24365e,#1a2a4a 70%)}
+  .talk.ja{background:linear-gradient(160deg,#c99a1e,#a97608 75%);color:#fff8e6}
+  .talk .mic{
+    width:52px;height:52px;border-radius:50%;flex:none;
+    background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.45);
+    display:grid;place-items:center;
+  }
+  .talk .mic svg{width:26px;height:26px}
+  .talk .t-title{display:block;font-size:clamp(20px,5.4vw,26px);font-weight:900;line-height:1.2;letter-spacing:-.01em}
+  .talk .t-sub{display:block;margin-top:5px;font-size:14.5px;line-height:1.45;opacity:.88;font-weight:500}
+  .talk[disabled]{opacity:.55;cursor:default}
+  .talk.listening{box-shadow:0 0 0 4px rgba(184,134,11,.35),0 10px 24px rgba(26,42,74,.2)}
+  .talk.listening .mic{animation:pulse 1.1s ease-out infinite;background:rgba(255,255,255,.3)}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}
+    70%{box-shadow:0 0 0 20px rgba(255,255,255,0)}
+    100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .talk.listening .mic{animation:none}
+    html{scroll-behavior:auto}
+  }
+
+  /* ---- status ---- */
+  .status{
+    margin:14px 2px 0;min-height:26px;font-size:16px;font-weight:700;color:#6b5a1e;
+    display:flex;align-items:center;gap:8px;
+  }
+  .status:empty::before{content:"버튼을 누르고 편하게 말씀하세요.";color:#7a8499;font-weight:500}
+  .status.error{color:#b3261e}
+  .dots{display:inline-flex;gap:4px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:#b8860b;animation:blink 1s infinite}
+  .dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.dots i{animation:none}}
+
+  /* ---- result cards ---- */
+  .cards{margin-top:10px;display:grid;gap:12px}
+  .card{background:#fffdf7;border:1.5px solid #e7dfca;border-radius:20px;padding:18px 18px 16px}
+  .card.result{border-color:#1a2a4a;border-width:2px;box-shadow:0 8px 22px rgba(26,42,74,.10)}
+  .card .label{
+    display:flex;align-items:center;gap:8px;
+    font-size:13.5px;font-weight:900;letter-spacing:.06em;color:#8a7a45;text-transform:uppercase;
+  }
+  .card.result .label{color:#b8860b}
+  .card .label .flag{font-size:16px;letter-spacing:0}
+  .card .text{margin-top:10px;font-size:clamp(21px,5.6vw,28px);line-height:1.45;font-weight:700;word-break:keep-all;overflow-wrap:anywhere;min-height:1.45em}
+  .card.result .text{font-size:clamp(27px,7.4vw,40px);font-weight:900;line-height:1.4}
+  .card .text.jp{font-family:"Noto Sans JP","Noto Sans KR",sans-serif}
+  .card .text.placeholder{color:#a8b0c2;font-weight:500;font-size:19px}
+  .card .text.interim{color:#7a8499}
+  .card-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+  .btn{
+    border:0;border-radius:999px;min-height:52px;padding:12px 20px;
+    font-size:17px;font-weight:800;display:inline-flex;align-items:center;gap:8px;
+    transition:transform .12s ease,opacity .12s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn svg{width:20px;height:20px;flex:none}
+  .btn.primary{background:#1a2a4a;color:#fff}
+  .btn.ghost{background:#f1ead6;color:#1a2a4a}
+  .btn[disabled]{opacity:.45;cursor:default}
+  .btn.speaking{background:#b8860b;color:#fff}
+
+  /* ---- text input ---- */
+  .section{margin-top:30px}
+  .section h2{margin:0 2px 4px;font-size:21px;font-weight:900;letter-spacing:-.01em}
+  .section .desc{margin:0 2px 12px;font-size:15px;color:#5a6a86;line-height:1.55}
+  .input-box{background:#fffdf7;border:1.5px solid #e7dfca;border-radius:20px;padding:14px}
+  textarea{
+    width:100%;border:0;background:transparent;resize:vertical;min-height:64px;
+    font-size:20px;line-height:1.5;font-weight:600;color:#1a2a4a;padding:4px 4px 0;
+  }
+  textarea::placeholder{color:#a8b0c2;font-weight:500}
+  textarea:focus{outline:none}
+  .input-box:focus-within{border-color:#b8860b;box-shadow:0 0 0 3px rgba(184,134,11,.18)}
+  .input-row{display:flex;gap:9px;margin-top:10px}
+  .input-row .btn{flex:1;justify-content:center}
+
+  /* ---- quick phrases ---- */
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{
+    border:1.5px solid #d9cfae;background:#fffdf7;color:#1a2a4a;border-radius:999px;
+    min-height:50px;padding:11px 17px;font-size:16.5px;font-weight:700;
+    transition:transform .12s ease,background .12s ease;
+  }
+  .chip:active{transform:scale(.96);background:#f3ead2}
+
+  /* ---- guide ---- */
+  .guide{margin-top:30px;background:#1a2a4a;color:#eef1f8;border-radius:22px;padding:22px 20px}
+  .guide h2{margin:0 0 14px;font-size:20px;font-weight:900;color:#fff}
+  .guide .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .guide h3{margin:0 0 7px;font-size:16px;font-weight:800;color:#e8c766}
+  .guide ol{margin:0;padding-left:20px;font-size:15px;line-height:1.75;color:#d5dcee}
+  .guide .note{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.18);font-size:14.5px;line-height:1.65;color:#c3cde2}
+  .guide .note b{color:#fff}
+
+  footer{margin-top:22px;text-align:center;font-size:13.5px;color:#8a93a8;line-height:1.6}
+
+  @media (max-width:420px){
+    .talk{min-height:140px;padding:17px 13px 15px}
+    .guide .row{grid-template-columns:1fr}
+  }
+  @media (min-width:640px){
+    .wrap{padding:26px 20px 48px}
+    .talk{min-height:164px}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <div class="intro">
+    <h1>말하면 바로 <span class="gold">통역</span>돼요</h1>
+    <p>한국어로 말씀하시면 일본어로 읽어 드리고, 일본어를 들려주시면 한국어로 보여 드립니다.</p>
+  </div>
+
+  <div class="talk-grid">
+    <button type="button" class="talk ko" id="btnKo" aria-label="한국어로 말하기">
+      <span class="mic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+      </span>
+      <span>
+        <span class="t-title">한국어로 말하기</span>
+        <span class="t-sub" id="subKo">누르고 말씀하시면<br>일본어로 읽어 드려요</span>
+      </span>
+    </button>
+    <button type="button" class="talk ja" id="btnJa" aria-label="일본어 듣기">
+      <span class="mic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 0 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/></svg>
+      </span>
+      <span>
+        <span class="t-title">일본어 듣기</span>
+        <span class="t-sub" id="subJa">상대방이 말하면<br>한국어로 보여 드려요</span>
+      </span>
+    </button>
+  </div>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+
+  <div class="cards">
+    <section class="card" aria-label="들은 말">
+      <div class="label"><span class="flag" id="srcFlag">🎙️</span><span id="srcLabel">들은 말</span></div>
+      <div class="text placeholder" id="srcText">여기에 말씀하신 내용이 나와요.</div>
+    </section>
+
+    <section class="card result" aria-label="번역 결과">
+      <div class="label"><span class="flag" id="dstFlag">🇯🇵</span><span id="dstLabel">일본어 번역</span></div>
+      <div class="text jp placeholder" id="dstText">번역이 여기에 크게 나와요.</div>
+      <div class="card-actions">
+        <button type="button" class="btn primary" id="btnReplay" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span id="replayLabel">번역 다시 듣기</span>
+        </button>
+        <button type="button" class="btn ghost" id="btnCopy" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          복사하기
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <section class="section" aria-label="글로 번역하기">
+    <h2>글로 써서 번역하기</h2>
+    <p class="desc">주변이 시끄럽거나 마이크가 안 될 때, 한국어를 입력하면 일본어로 바꿔 읽어 드려요.</p>
+    <div class="input-box">
+      <textarea id="textInput" rows="2" placeholder="예) 이거 얼마예요? 카드로 계산할 수 있나요?" aria-label="번역할 한국어 입력"></textarea>
+      <div class="input-row">
+        <button type="button" class="btn primary" id="btnTextTranslate">일본어로 번역하고 듣기</button>
+        <button type="button" class="btn ghost" id="btnTextClear" style="flex:0 0 auto">지우기</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="자주 쓰는 말">
+    <h2>자주 쓰는 말</h2>
+    <p class="desc">누르면 바로 일본어로 읽어 드려요. 급할 때 쓰세요.</p>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="guide" aria-label="홈 화면에 추가하는 방법">
+    <h2>📱 홈 화면에 넣어 두기</h2>
+    <div class="row">
+      <div>
+        <h3>아이폰 (Safari)</h3>
+        <ol>
+          <li>화면 아래 <b>공유 버튼</b>(⬆️)을 누르세요.</li>
+          <li><b>“홈 화면에 추가”</b>를 고르세요.</li>
+          <li>오른쪽 위 <b>“추가”</b>를 누르면 끝!</li>
+        </ol>
+      </div>
+      <div>
+        <h3>안드로이드 (Chrome)</h3>
+        <ol>
+          <li>오른쪽 위 <b>메뉴(⋮)</b>를 누르세요.</li>
+          <li><b>“홈 화면에 추가”</b>를 고르세요.</li>
+          <li><b>“추가”</b>를 누르면 끝!</li>
+        </ol>
+      </div>
+    </div>
+    <p class="note"><b>인터넷이 필요해요.</b> 음성 인식과 번역은 인터넷으로 이뤄지니, 일본에서는 와이파이나 데이터(로밍·유심·eSIM)를 켜 두세요. 처음 쓸 때 마이크 사용을 물어보면 <b>“허용”</b>을 눌러 주세요.</p>
+  </section>
+
+  <footer>긴 문장보다 짧게 끊어 말씀하시면 더 정확해요.<br>소리가 안 나오면 무음 모드와 볼륨을 확인해 주세요.</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var btnKo = $("btnKo"), btnJa = $("btnJa");
+  var subKo = $("subKo"), subJa = $("subJa");
+  var statusEl = $("status");
+  var srcFlag = $("srcFlag"), srcLabel = $("srcLabel"), srcText = $("srcText");
+  var dstFlag = $("dstFlag"), dstLabel = $("dstLabel"), dstText = $("dstText");
+  var btnReplay = $("btnReplay"), btnCopy = $("btnCopy"), replayLabel = $("replayLabel");
+  var textInput = $("textInput"), btnTextTranslate = $("btnTextTranslate"), btnTextClear = $("btnTextClear");
+
+  var LANG = {
+    ko: { recog:"ko-KR", tts:"ko", flag:"🇰🇷", name:"한국어" },
+    ja: { recog:"ja-JP", tts:"ja", flag:"🇯🇵", name:"일본어" }
+  };
+
+  var recognition = null;
+  var listeningDir = null;      // "ko" | "ja" | null  (방향: 들을 언어)
+  var finalTranscript = "";
+  var gotResult = false;
+  var lastTranslation = "";     // 다시 듣기/복사용
+  var lastTranslationLang = "ja";
+  var speakToken = 0;           // 재생 중단 토큰
+  var currentAudio = null;
+
+  /* ---------- 상태 표시 ---------- */
+  function setStatus(msg, isError, busy){
+    statusEl.className = "status" + (isError ? " error" : "");
+    statusEl.innerHTML = "";
+    if (!msg) return;
+    if (busy){
+      var d = document.createElement("span");
+      d.className = "dots"; d.innerHTML = "<i></i><i></i><i></i>";
+      statusEl.appendChild(d);
+    }
+    statusEl.appendChild(document.createTextNode(msg));
+  }
+
+  function setCard(el, text, opts){
+    opts = opts || {};
+    el.textContent = text;
+    el.className = "text" + (opts.jp ? " jp" : "") + (opts.placeholder ? " placeholder" : "") + (opts.interim ? " interim" : "");
+  }
+
+  function showPair(srcLang, src, dstLang, dst){
+    srcFlag.textContent = LANG[srcLang].flag;
+    srcLabel.textContent = "들은 말 · " + LANG[srcLang].name;
+    setCard(srcText, src, { jp: srcLang === "ja" });
+    dstFlag.textContent = LANG[dstLang].flag;
+    dstLabel.textContent = LANG[dstLang].name + " 번역";
+    setCard(dstText, dst, { jp: dstLang === "ja" });
+    lastTranslation = dst;
+    lastTranslationLang = dstLang;
+    btnReplay.disabled = false;
+    btnCopy.disabled = false;
+    replayLabel.textContent = dstLang === "ja" ? "일본어로 다시 듣기" : "한국어로 다시 듣기";
+  }
+
+  /* ---------- 번역 (MyMemory) ---------- */
+  function decodeEntities(s){
+    var ta = document.createElement("textarea");
+    ta.innerHTML = s;
+    return ta.value;
+  }
+
+  function fetchJson(url, ms){
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, ms || 15000) : null;
+    return fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function(res){
+        if (timer) clearTimeout(timer);
+        if (!res.ok) throw new Error("http " + res.status);
+        return res.json();
+      });
+  }
+
+  function translateMyMemory(text, from, to){
+    var url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) +
+              "&langpair=" + encodeURIComponent(from + "|" + to);
+    return fetchJson(url).then(function(data){
+      var out = data && data.responseData && data.responseData.translatedText;
+      if (!out) throw new Error("empty");
+      out = decodeEntities(String(out)).trim();
+      if (!out || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID|NO QUERY SPECIFIED/i.test(out)) throw new Error("quota");
+      return out;
+    });
+  }
+
+  /* MyMemory 무료 한도가 찼을 때 쓰는 예비 번역 경로 */
+  function translateFallback(text, from, to){
+    var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=" +
+              encodeURIComponent(from) + "&tl=" + encodeURIComponent(to) +
+              "&dt=t&q=" + encodeURIComponent(text);
+    return fetchJson(url).then(function(data){
+      var segs = data && data[0];
+      if (!segs || !segs.length) throw new Error("empty");
+      var out = segs.map(function(s){ return s && s[0] ? s[0] : ""; }).join("").trim();
+      if (!out) throw new Error("empty");
+      return out;
+    });
+  }
+
+  function translate(text, from, to){
+    return translateMyMemory(text, from, to).catch(function(){
+      return translateFallback(text, from, to);
+    });
+  }
+
+  /* ---------- 음성 재생: Google TTS 먼저, 실패하면 기기 음성 ---------- */
+  function chunkText(text, max){
+    var parts = [];
+    var rest = text.trim();
+    while (rest.length > max){
+      var cut = -1;
+      var window_ = rest.slice(0, max);
+      var marks = ["。","！","？",".","!","?","、",","," "];
+      for (var i = 0; i < marks.length && cut < 0; i++){
+        var idx = window_.lastIndexOf(marks[i]);
+        if (idx > max * 0.4) cut = idx + 1;
+      }
+      if (cut < 0) cut = max;
+      parts.push(rest.slice(0, cut).trim());
+      rest = rest.slice(cut).trim();
+    }
+    if (rest) parts.push(rest);
+    return parts.filter(Boolean);
+  }
+
+  function speakWithDevice(text, lang, token){
+    return new Promise(function(resolve){
+      if (!("speechSynthesis" in window) || token !== speakToken){ resolve(false); return; }
+      try { window.speechSynthesis.cancel(); } catch(e){}
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = lang === "ja" ? "ja-JP" : "ko-KR";
+      u.rate = 0.95;
+      var voices = window.speechSynthesis.getVoices() || [];
+      var prefix = lang === "ja" ? "ja" : "ko";
+      for (var i = 0; i < voices.length; i++){
+        if (voices[i].lang && voices[i].lang.toLowerCase().indexOf(prefix) === 0){ u.voice = voices[i]; break; }
+      }
+      var done = false;
+      var finish = function(ok){ if (!done){ done = true; resolve(ok); } };
+      u.onend = function(){ finish(true); };
+      u.onerror = function(){ finish(false); };
+      setTimeout(function(){ finish(true); }, Math.max(4000, text.length * 450));
+      window.speechSynthesis.speak(u);
+    });
+  }
+
+  function speakChunkGoogle(text, lang, token){
+    return new Promise(function(resolve){
+      if (token !== speakToken){ resolve(false); return; }
+      var url = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" +
+                encodeURIComponent(lang) + "&q=" + encodeURIComponent(text);
+      var audio = new Audio(url);
+      currentAudio = audio;
+      var done = false;
+      var finish = function(ok){ if (!done){ done = true; if (currentAudio === audio) currentAudio = null; resolve(ok); } };
+      audio.onended = function(){ finish(true); };
+      audio.onerror = function(){ finish(false); };
+      var p = audio.play();
+      if (p && p.catch) p.catch(function(){ finish(false); });
+      setTimeout(function(){ if (!done && audio.paused && audio.readyState < 2) finish(false); }, 6000);
+    });
+  }
+
+  function stopSpeaking(){
+    speakToken++;
+    if (currentAudio){ try { currentAudio.pause(); } catch(e){} currentAudio = null; }
+    if ("speechSynthesis" in window){ try { window.speechSynthesis.cancel(); } catch(e){} }
+    btnReplay.classList.remove("speaking");
+  }
+
+  function speak(text, lang){
+    if (!text) return Promise.resolve();
+    stopSpeaking();
+    var token = speakToken;
+    btnReplay.classList.add("speaking");
+    var chunks = chunkText(text, 180);
+    var chain = Promise.resolve();
+    chunks.forEach(function(chunk){
+      chain = chain.then(function(){
+        if (token !== speakToken) return;
+        return speakChunkGoogle(chunk, lang, token).then(function(ok){
+          if (!ok && token === speakToken) return speakWithDevice(chunk, lang, token);
+        });
+      });
+    });
+    return chain.then(function(){
+      if (token === speakToken) btnReplay.classList.remove("speaking");
+    });
+  }
+
+  /* ---------- 음성 인식 ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+  function resetButtons(){
+    btnKo.classList.remove("listening");
+    btnJa.classList.remove("listening");
+    btnKo.disabled = false;
+    btnJa.disabled = false;
+    subKo.innerHTML = "누르고 말씀하시면<br>일본어로 읽어 드려요";
+    subJa.innerHTML = "상대방이 말하면<br>한국어로 보여 드려요";
+  }
+
+  function errorMessage(code, dir){
+    switch(code){
+      case "not-allowed":
+      case "service-not-allowed":
+        return "마이크 사용이 막혀 있어요. 브라우저 설정에서 이 페이지의 마이크를 “허용”으로 바꿔 주세요.";
+      case "no-speech":
+        return "말소리가 들리지 않았어요. 버튼을 다시 누르고 조금 크게 말씀해 주세요.";
+      case "audio-capture":
+        return "마이크를 찾지 못했어요. 이어폰을 뺐다 끼우거나, 다른 앱이 마이크를 쓰고 있지 않은지 확인해 주세요.";
+      case "network":
+        return "인터넷 연결이 불안정해요. 와이파이나 데이터를 확인하고 다시 눌러 주세요.";
+      case "aborted":
+        return "";
+      default:
+        return dir === "ja"
+          ? "일본어를 잘 듣지 못했어요. 상대방 가까이에서 다시 눌러 주세요."
+          : "잘 듣지 못했어요. 버튼을 다시 누르고 천천히 말씀해 주세요.";
+    }
+  }
+
+  function startListening(dir){
+    if (listeningDir){
+      // 듣는 중에 같은 버튼을 다시 누르면 멈춤
+      var was = listeningDir;
+      stopListening();
+      if (was === dir) return;
+    }
+    if (!SR){
+      setStatus("이 브라우저에서는 음성 인식을 쓸 수 없어요. 아이폰은 Safari, 안드로이드는 Chrome으로 열어 주세요. 아래 “글로 써서 번역하기”는 지금도 쓸 수 있어요.", true);
+      textInput.focus();
+      return;
+    }
+    stopSpeaking();
+    listeningDir = dir;
+    finalTranscript = "";
+    gotResult = false;
+
+    var btn = dir === "ko" ? btnKo : btnJa;
+    var other = dir === "ko" ? btnJa : btnKo;
+    btn.classList.add("listening");
+    other.disabled = true;
+    (dir === "ko" ? subKo : subJa).innerHTML = "듣고 있어요…<br>말씀을 마치면 자동으로 번역돼요";
+
+    srcFlag.textContent = LANG[dir].flag;
+    srcLabel.textContent = "들은 말 · " + LANG[dir].name;
+    setCard(srcText, dir === "ko" ? "말씀해 주세요…" : "일본어를 들려주세요…", { placeholder:true, jp: dir === "ja" });
+    setStatus(dir === "ko" ? "듣고 있어요. 한국어로 말씀하세요." : "듣고 있어요. 상대방이 일본어로 말하게 해 주세요.", false, true);
+
+    recognition = new SR();
+    recognition.lang = LANG[dir].recog;
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = function(ev){
+      var interim = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++){
+        var r = ev.results[i];
+        if (r.isFinal) finalTranscript += r[0].transcript;
+        else interim += r[0].transcript;
+      }
+      var shown = (finalTranscript + interim).trim();
+      if (shown){
+        gotResult = true;
+        setCard(srcText, shown, { jp: dir === "ja", interim: !finalTranscript });
+      }
+    };
+
+    recognition.onerror = function(ev){
+      var msg = errorMessage(ev.error, dir);
+      if (msg) setStatus(msg, true);
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed"){
+        setCard(srcText, "마이크를 허용해 주시면 말씀하신 내용이 여기에 나와요.", { placeholder:true });
+      }
+    };
+
+    recognition.onend = function(){
+      var text = finalTranscript.trim();
+      listeningDir = null;
+      recognition = null;
+      resetButtons();
+      if (text){
+        doTranslate(text, dir);
+      } else if (!gotResult){
+        // onerror가 이미 안내했으면 그대로 두고, 아니면 일반 안내
+        if (!statusEl.classList.contains("error")){
+          setStatus("말소리가 들리지 않았어요. 버튼을 다시 누르고 조금 크게 말씀해 주세요.", true);
+        }
+        setCard(srcText, "여기에 말씀하신 내용이 나와요.", { placeholder:true });
+      }
+    };
+
+    try {
+      recognition.start();
+    } catch(e){
+      listeningDir = null;
+      recognition = null;
+      resetButtons();
+      setStatus("마이크를 시작하지 못했어요. 잠시 뒤 버튼을 다시 눌러 주세요.", true);
+    }
+  }
+
+  function stopListening(){
+    if (recognition){
+      try { recognition.stop(); } catch(e){}
+    }
+  }
+
+  /* ---------- 번역 실행 ---------- */
+  function doTranslate(text, from){
+    var to = from === "ko" ? "ja" : "ko";
+    srcFlag.textContent = LANG[from].flag;
+    srcLabel.textContent = "들은 말 · " + LANG[from].name;
+    setCard(srcText, text, { jp: from === "ja" });
+    dstFlag.textContent = LANG[to].flag;
+    dstLabel.textContent = LANG[to].name + " 번역";
+    setCard(dstText, "번역 중…", { placeholder:true, jp: to === "ja" });
+    setStatus("번역하고 있어요…", false, true);
+
+    translate(text, from, to).then(function(out){
+      showPair(from, text, to, out);
+      if (to === "ja"){
+        setStatus("일본어로 읽어 드릴게요. 상대방에게 들려주세요.");
+        speak(out, "ja");
+      } else {
+        setStatus("한국어로 번역했어요. 위 카드에서 확인하세요.");
+      }
+    }).catch(function(){
+      setCard(dstText, "번역이 여기에 크게 나와요.", { placeholder:true, jp: to === "ja" });
+      setStatus("번역에 실패했어요. 인터넷 연결을 확인하고 다시 말씀해 주세요. 문장이 너무 길면 짧게 끊어 보세요.", true);
+    });
+  }
+
+  btnKo.addEventListener("click", function(){ startListening("ko"); });
+  btnJa.addEventListener("click", function(){ startListening("ja"); });
+
+  btnReplay.addEventListener("click", function(){
+    if (!lastTranslation) return;
+    if (btnReplay.classList.contains("speaking")){ stopSpeaking(); return; }
+    speak(lastTranslation, lastTranslationLang);
+  });
+
+  btnCopy.addEventListener("click", function(){
+    if (!lastTranslation) return;
+    var done = function(){ setStatus("번역을 복사했어요. 메신저 등에 붙여넣을 수 있어요."); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(lastTranslation).then(done, function(){
+        setStatus("복사가 안 됐어요. 번역 글자를 길게 눌러 복사해 주세요.", true);
+      });
+    } else {
+      setStatus("복사가 안 됐어요. 번역 글자를 길게 눌러 복사해 주세요.", true);
+    }
+  });
+
+  /* ---------- 텍스트 입력 ---------- */
+  function translateFromText(){
+    var text = textInput.value.trim();
+    if (!text){
+      setStatus("번역할 한국어를 먼저 입력해 주세요.", true);
+      textInput.focus();
+      return;
+    }
+    stopListening();
+    doTranslate(text, "ko");
+  }
+  btnTextTranslate.addEventListener("click", translateFromText);
+  textInput.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter" && !ev.shiftKey){ ev.preventDefault(); translateFromText(); }
+  });
+  btnTextClear.addEventListener("click", function(){
+    textInput.value = "";
+    textInput.focus();
+  });
+
+  /* ---------- 자주 쓰는 말 ---------- */
+  var PHRASES = [
+    { ko:"감사합니다", ja:"ありがとうございます。" },
+    { ko:"죄송합니다", ja:"すみません。" },
+    { ko:"이거 주세요", ja:"これをください。" },
+    { ko:"얼마예요?", ja:"いくらですか？" },
+    { ko:"계산해 주세요", ja:"お会計をお願いします。" },
+    { ko:"화장실이 어디예요?", ja:"トイレはどこですか？" },
+    { ko:"역이 어디예요?", ja:"駅はどこですか？" },
+    { ko:"천천히 말해 주세요", ja:"ゆっくり話してください。" },
+    { ko:"한국어 메뉴 있어요?", ja:"韓国語のメニューはありますか？" },
+    { ko:"도와주세요", ja:"助けてください。" }
+  ];
+  var chipsEl = $("chips");
+  PHRASES.forEach(function(p){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = p.ko;
+    b.addEventListener("click", function(){
+      stopListening();
+      showPair("ko", p.ko, "ja", p.ja);
+      setStatus("일본어로 읽어 드릴게요. 상대방에게 들려주세요.");
+      speak(p.ja, "ja");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    chipsEl.appendChild(b);
+  });
+
+  /* 기기 음성 목록 미리 불러오기 (폴백용) */
+  if ("speechSynthesis" in window){
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = function(){ window.speechSynthesis.getVoices(); };
+  }
+
+  if (!SR){
+    setStatus("이 브라우저에서는 음성 인식을 쓸 수 없어요. 아이폰은 Safari, 안드로이드는 Chrome으로 열어 주세요. 글로 쓰는 번역과 자주 쓰는 말은 지금도 쓸 수 있어요.", true);
+  }
+})();
+</script>
+</body>
+</html>
